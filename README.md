@@ -35,7 +35,7 @@ Active job seekers typically juggle dozens of applications across LinkedIn, refe
   - Dedicated **Interviews** schedule view powered by MongoDB `$unwind` aggregation, separated into upcoming and past/completed rounds.
 - **Analytics Dashboard (MongoDB `$facet` Aggregation)**
   - Real-time KPI cards: Total Applications, Active Pipeline, Recruiter Response Rate, Upcoming Interviews, and Offers Received.
-  - Weekly application goal progress bar (`appliedThisWeek / weeklyGoal`).
+  - Weekly application goal progress bar (`appliedThisWeek / weeklyGoal`) with an inline **Edit Goal & Target Role** form (`PATCH /api/auth/me`).
   - Interactive **Pipeline Stage Breakdown** bar chart (Recharts) and **Channel & Source Effectiveness** response-rate tracker.
   - Actionable **Follow-up Reminders** widget flagging overdue vs. due-soon follow-ups.
 
@@ -198,21 +198,35 @@ Open **http://localhost:5173** in your browser. On the Login screen, click **Fil
 ## Testing & Verification
 
 ### Automated Backend Integration Suite
-Run the full Jest + Supertest test suite:
+Run the full Jest + Supertest test suite (with optional coverage report):
 ```bash
 npm run test:server
+# Or with coverage report:
+npm --prefix server run test:coverage
 ```
 
-The suite covers **3 test files / 10 integration tests**:
+The suite covers **3 test files / 13 integration tests**:
 1. **`auth.test.js`** — Registration, duplicate email `409`, Zod validation `400` field details, login & invalid password `401`, protected `/api/auth/me` & profile updates.
-2. **`application.test.js`** — Creation with initial `statusHistory`, cross-field salary validation (`salaryMax >= salaryMin`), search/filter/pagination, status transition audit logs, interview CRUD with auto-promotion to `interview`, malformed ObjectId `400`, and strict cross-user isolation (`404`).
-3. **`analytics.test.js`** — Single-pass MongoDB `$facet` aggregation verifying stage breakdown, response rate calculation, source effectiveness, chronological upcoming interviews, and overdue follow-up detection.
+2. **`application.test.js`** — Creation with initial `statusHistory`, cross-field salary validation (`salaryMax >= salaryMin`) on both create and partial update, invalid URL validation, search/filter/pagination, status transition audit logs, interview CRUD with auto-promotion to `interview`, missing interview round `404`, malformed ObjectId `400`, and strict cross-user isolation (`404`).
+3. **`analytics.test.js`** — Single-pass MongoDB `$facet` aggregation verifying stage breakdown, response rate calculation, source effectiveness, chronological upcoming interviews, overdue follow-up detection, zero-application empty-state safety, `/api/health`, and unknown route `404` responses.
 
-### Frontend Build Verification
+**Verified Coverage Summary (`npm --prefix server run test:coverage`):**
+
+| Layer | Statements | Functions | Lines |
+| --- | --- | --- | --- |
+| **Overall (`server/src`)** | **92.71%** | **95.38%** | **94.17%** |
+| Routes | 100% | 100% | 100% |
+| Controllers | 98.11% | 100% | 98.11% |
+| Models | 97.05% | 100% | 97.05% |
+| Services | 94.48% | 100% | 97.03% |
+| Validators | 90.19% | 84.61% | 93.47% |
+
+### Live End-to-End & Frontend Build Verification
 ```bash
 npm run build:client
 ```
-Verified clean production bundle via Vite (`vite build`).
+- Verified clean production bundle via Vite (`vite build`).
+- Verified live full-stack flow through the Vite proxy (`:5173/api/*` → Express `:5000` → MongoDB): login → create application → move stage → schedule interview (confirming automatic promotion to `interview` and 3-step `statusHistory`) → aggregated interviews list → delete cleanup.
 
 ### Known Limitations
 - **Token storage:** JWT is currently stored in `localStorage` for simplicity in a standalone SPA; a production deployment should use `HttpOnly`, `SameSite=Strict` cookies with refresh token rotation.
