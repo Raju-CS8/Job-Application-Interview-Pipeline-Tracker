@@ -1,30 +1,35 @@
+import { ArrowUpRight } from 'lucide-react';
+
 export default function StatCard({
   label,
   value,
-  hint,
+  trend,
   icon: Icon,
-  accent,
-  iconBg,
-  iconColor,
+  iconBg = '#eff6ff',
+  iconColor = '#2563eb',
 }) {
   return (
-    <div className="stat-card" style={{ '--stat-accent': accent }}>
+    <div className="stat-card">
       <div className="stat-top">
+        <div
+          className="stat-icon-box"
+          style={{ backgroundColor: iconBg, color: iconColor }}
+        >
+          {Icon && <Icon size={16} strokeWidth={2} />}
+        </div>
         <span className="stat-label">{label}</span>
-        {Icon && (
-          <div
-            className="stat-icon-box"
-            style={{
-              background: iconBg || '#eff6ff',
-              color: iconColor || '#1d4ed8',
-            }}
-          >
-            <Icon size={17} strokeWidth={2} />
-          </div>
+      </div>
+      <div className="stat-value-row">
+        <span className="stat-value">{value}</span>
+        {trend ? (
+          <span className="stat-trend">
+            <ArrowUpRight size={13} />
+            {trend}
+          </span>
+        ) : (
+          <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>–</span>
         )}
       </div>
-      <div className="stat-value">{value}</div>
-      {hint && <div className="stat-hint">{hint}</div>}
     </div>
   );
 }

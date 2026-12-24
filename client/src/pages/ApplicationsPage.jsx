@@ -100,7 +100,6 @@ export default function ApplicationsPage() {
     }
   };
 
-  // Optimistic stage update for instantaneous drag-and-drop feel
   const handleMoveStage = async (appId, nextStatus) => {
     const previousApps = applications;
     const previousSelected = selectedApp;
@@ -182,8 +181,7 @@ export default function ApplicationsPage() {
         <div>
           <h1 className="page-title">Applications</h1>
           <p className="page-subtitle">
-            <span className="mono">{applications.length}</span> tracked role
-            {applications.length === 1 ? '' : 's'} — drag cards between stages or click to inspect
+            Track and manage all your job applications
           </p>
         </div>
 
@@ -209,7 +207,7 @@ export default function ApplicationsPage() {
 
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-secondary btn-sm"
             disabled={!applications.length}
             onClick={() => {
               exportApplicationsToCsv(applications);
@@ -226,7 +224,7 @@ export default function ApplicationsPage() {
             onClick={() => openCreateModal('applied')}
           >
             <Plus size={15} />
-            Add application
+            Add Application
           </button>
         </div>
       </div>
@@ -237,7 +235,7 @@ export default function ApplicationsPage() {
           <Search size={15} />
           <input
             type="text"
-            placeholder="Search company, role, tags, resume..."
+            placeholder="Search..."
             value={filters.search}
             onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
           />
@@ -248,7 +246,7 @@ export default function ApplicationsPage() {
           value={filters.status}
           onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
         >
-          <option value="">All stages</option>
+          <option value="">All Stages</option>
           {STAGES.map((s) => (
             <option key={s.id} value={s.id}>
               {s.label}
@@ -258,23 +256,10 @@ export default function ApplicationsPage() {
 
         <select
           className="select select-inline"
-          value={filters.priority}
-          onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value }))}
-        >
-          <option value="">All priorities</option>
-          {PRIORITIES.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-
-        <select
-          className="select select-inline"
           value={filters.source}
           onChange={(e) => setFilters((f) => ({ ...f, source: e.target.value }))}
         >
-          <option value="">All sources</option>
+          <option value="">All Sources</option>
           {SOURCES.map((src) => (
             <option key={src} value={src}>
               {src}
@@ -284,14 +269,15 @@ export default function ApplicationsPage() {
 
         <select
           className="select select-inline"
-          value={filters.sortBy}
-          onChange={(e) => setFilters((f) => ({ ...f, sortBy: e.target.value }))}
+          value={filters.priority}
+          onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value }))}
         >
-          <option value="updatedAt">Recently updated</option>
-          <option value="appliedDate">Applied date</option>
-          <option value="followUpDate">Follow-up date</option>
-          <option value="salaryMax">Highest salary</option>
-          <option value="company">Company name</option>
+          <option value="">All Priorities</option>
+          {PRIORITIES.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
         </select>
 
         {(filters.search || filters.status || filters.priority || filters.source) && (

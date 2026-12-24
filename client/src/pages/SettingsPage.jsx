@@ -1,37 +1,50 @@
 import { useState } from 'react';
-import { Download, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Download, Globe, Lock, LogOut, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { applicationApi } from '../api/applications.api';
 import { useToast } from '../hooks/useToast';
 import { exportApplicationsToCsv } from '../utils/exportCsv';
-import { formatDate } from '../utils/formatters';
 import Toast from '../components/common/Toast';
 
 export default function SettingsPage() {
   const { user, updateProfile, logout } = useAuth();
   const { toast, showToast, clearToast } = useToast();
+  const [editingProfile, setEditingProfile] = useState(false);
   const [form, setForm] = useState({
     name: user?.name || '',
     targetRole: user?.targetRole || '',
     weeklyGoal: user?.weeklyGoal || 10,
   });
+  const [timezone, setTimezone] = useState(
+    () => localStorage.getItem('trackhire_tz') || 'Asia/Kolkata'
+  );
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem('trackhire_theme') || 'light'
+  );
+  const [notifications, setNotifications] = useState(
+    () => localStorage.getItem('trackhire_notify') !== 'false'
+  );
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [error, setError] = useState('');
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setError('');
+  const initial = (user?.name || 'U').charAt(0).toUpperCase();
+
+  const handleSaveAll = async () => {
     setSaving(true);
     try {
       await updateProfile({
-        name: form.name.trim(),
+        name: form.name.trim() || user?.name,
         targetRole: form.targetRole.trim(),
         weeklyGoal: Number(form.weeklyGoal) || 10,
       });
-      showToast('Profile settings saved');
+      localStorage.setItem('trackhire_tz', timezone);
+      localStorage.setItem('trackhire_theme', theme);
+      localStorage.setItem('trackhire_notify', String(notifications));
+      document.documentElement.setAttribute('data-theme', theme);
+      setEditingProfile(false);
+      showToast('Settings saved');
     } catch (err) {
-      setError(err.message);
+      showToast(err.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -50,81 +63,83 @@ export default function SettingsPage() {
     }
   };
 
+  const handleThemeChange = (nextTheme) => {
+    setTheme(nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('trackhire_theme', nextTheme);
+  };
+
   return (
-    <div style={{ maxWidth: 760 }}>
+    <div>
       <div className="page-header">
         <div>
           <h1 className="page-title">Settings</h1>
-          <p className="page-subtitle">
-            Manage your profile, weekly application target, and exported workspace data.
-          </p>
+          <p className="page-subtitle">Manage your account and preferences</p>
         </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={saving}
+          onClick={handleSaveAll}
+        >
+          {saving ? 'Saving...' : 'Save Changes'}
+        </button>
       </div>
 
-      <div className="list-stack" style={{ gap: 18 }}>
+      <div className="settings-grid">
+        {/* Profile Card */}
         <section className="card">
-          <div className="card-header" style={{ marginBottom: 14 }}>
-            <div>
-              <h2 className="card-title">Profile &amp; career target</h2>
-              <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
-                Displayed in your sidebar and used to calculate weekly goal progress.
-              </p>
+          <h2 className="card-title" style={{ marginBottom: 18 }}>
+            Profile
+          </h2>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 14,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div className="avatar-lg">{initial}</div>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>{user?.name}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                  {user?.email}
+                </div>
+              </div>
             </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setEditingProfile((v) => !v)}
+            >
+              {editingProfile ? 'Done' : 'Edit'}
+            </button>
           </div>
 
-          {error && <div className="alert-error">{error}</div>}
-
-          <form onSubmit={handleSave} className="list-stack" style={{ gap: 14 }}>
-            <div className="form-grid">
-              <div className="form-group">
-                <label className="form-label" htmlFor="set-name">
-                  Full name
-                </label>
+          {editingProfile && (
+            <div className="form-grid" style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+              <div className="form-group full">
+                <label className="form-label">Full name</label>
                 <input
-                  id="set-name"
-                  type="text"
                   className="input"
-                  required
-                  minLength={2}
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 />
               </div>
-
               <div className="form-group">
-                <label className="form-label" htmlFor="set-email">
-                  Email address
-                </label>
+                <label className="form-label">Target role</label>
                 <input
-                  id="set-email"
-                  type="email"
                   className="input"
-                  disabled
-                  value={user?.email || ''}
-                  style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)' }}
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="set-role">
-                  Target role
-                </label>
-                <input
-                  id="set-role"
-                  type="text"
-                  className="input"
-                  placeholder="Full-Stack Engineer"
                   value={form.targetRole}
                   onChange={(e) => setForm((f) => ({ ...f, targetRole: e.target.value }))}
                 />
               </div>
-
               <div className="form-group">
-                <label className="form-label" htmlFor="set-goal">
-                  Weekly application goal
-                </label>
+                <label className="form-label">Weekly goal</label>
                 <input
-                  id="set-goal"
                   type="number"
                   min={1}
                   max={100}
@@ -134,60 +149,111 @@ export default function SettingsPage() {
                 />
               </div>
             </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 4 }}>
-              <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? 'Saving...' : 'Save changes'}
-              </button>
-            </div>
-          </form>
+          )}
         </section>
 
+        {/* Preferences Card */}
         <section className="card">
-          <div className="card-header" style={{ marginBottom: 8 }}>
-            <div>
-              <h2 className="card-title">Data export</h2>
-              <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
-                Download your tracked applications, stages, salaries, and contact info as CSV.
-              </p>
+          <h2 className="card-title" style={{ marginBottom: 18 }}>
+            Preferences
+          </h2>
+
+          <div className="list-stack" style={{ gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: 'var(--text-secondary)' }}>
+                <Globe size={15} /> Time Zone
+              </span>
+              <select
+                className="select select-inline"
+                style={{ minWidth: 190 }}
+                value={timezone}
+                onChange={(e) => setTimezone(e.target.value)}
+              >
+                <option value="Asia/Kolkata">(GMT+05:30) India</option>
+                <option value="UTC">(GMT+00:00) UTC</option>
+                <option value="America/New_York">(GMT-05:00) New York</option>
+                <option value="America/Los_Angeles">(GMT-08:00) San Francisco</option>
+                <option value="Europe/London">(GMT+00:00) London</option>
+              </select>
             </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: 'var(--text-secondary)' }}>
+                <Sun size={15} /> Theme
+              </span>
+              <select
+                className="select select-inline"
+                style={{ minWidth: 190 }}
+                value={theme}
+                onChange={(e) => handleThemeChange(e.target.value)}
+              >
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        {/* Notifications Card */}
+        <section className="card">
+          <h2 className="card-title" style={{ marginBottom: 12 }}>
+            Notifications
+          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+            <span style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
+              Get notified about important updates
+            </span>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={exporting}
-              onClick={handleExport}
+              role="switch"
+              aria-checked={notifications}
+              className={`toggle-switch ${notifications ? 'is-on' : ''}`}
+              onClick={() => setNotifications((v) => !v)}
             >
-              <Download size={14} />
-              {exporting ? 'Exporting...' : 'Export CSV'}
+              <span className="toggle-knob" />
             </button>
           </div>
         </section>
 
+        {/* Account Security Card */}
         <section className="card">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 14,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <ShieldCheck size={18} style={{ color: 'var(--accent)' }} />
-              <div>
-                <div className="card-title">Active session</div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-                  Signed in with JWT authentication · Account created{' '}
-                  <span className="mono">{formatDate(user?.createdAt)}</span>
-                </div>
-              </div>
-            </div>
-
-            <button type="button" className="btn btn-danger btn-sm" onClick={logout}>
-              <LogOut size={14} />
-              Sign out
+          <h2 className="card-title" style={{ marginBottom: 14 }}>
+            Account Security
+          </h2>
+          <div className="list-stack" style={{ gap: 8 }}>
+            <button
+              type="button"
+              className="list-row"
+              style={{ width: '100%', cursor: 'pointer', padding: '10px 14px' }}
+              onClick={() =>
+                showToast('Password reset requires email/SMTP integration.')
+              }
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 500 }}>
+                <Lock size={15} /> Change Password
+              </span>
+              <ChevronRight size={15} style={{ color: 'var(--text-muted)' }} />
             </button>
+
+            <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={exporting}
+                onClick={handleExport}
+              >
+                <Download size={14} />
+                {exporting ? 'Exporting...' : 'Export CSV'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={logout}
+              >
+                <LogOut size={14} />
+                Sign out
+              </button>
+            </div>
           </div>
         </section>
       </div>
