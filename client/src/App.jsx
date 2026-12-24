@@ -3,15 +3,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-
-function PlaceholderPage({ title }) {
-  return (
-    <div className="card">
-      <h2 className="page-title">{title}</h2>
-      <p className="page-subtitle">Workspace module ready.</p>
-    </div>
-  );
-}
+import DashboardPage from './pages/DashboardPage';
+import ApplicationsPage from './pages/ApplicationsPage';
+import InterviewsPage from './pages/InterviewsPage';
 
 export default function App() {
   return (
@@ -25,9 +19,9 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/" element={<PlaceholderPage title="Dashboard" />} />
-        <Route path="/applications" element={<PlaceholderPage title="Applications" />} />
-        <Route path="/interviews" element={<PlaceholderPage title="Interviews" />} />
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/applications" element={<ApplicationsPage />} />
+        <Route path="/interviews" element={<InterviewsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
