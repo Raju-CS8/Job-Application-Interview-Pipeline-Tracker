@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Inbox } from 'lucide-react';
+import { ArrowRight, Inbox, Plus } from 'lucide-react';
 import { BOARD_STAGES, getStageMeta } from '../../constants/pipeline';
 import { PriorityBadge, StageBadge } from '../common/Badges';
 
@@ -79,15 +79,7 @@ export default function KanbanBoard({
                 <span className="kanban-count">({colApps.length})</span>
               </div>
               {onQuickAdd && (
-                <button
-                  type="button"
-                  className="kanban-add-btn"
-                  title={`Add application to ${meta.label}`}
-                  aria-label={`Add application to ${meta.label}`}
-                  onClick={() => onQuickAdd(stageId)}
-                >
-                  <ArrowRight size={13} />
-                </button>
+                <ArrowRight size={13} className="kanban-col-arrow" />
               )}
             </div>
 
@@ -121,6 +113,17 @@ export default function KanbanBoard({
                   </div>
                 </div>
               ))
+            )}
+
+            {onQuickAdd && (
+              <button
+                type="button"
+                className="kanban-col-add"
+                onClick={() => onQuickAdd(stageId)}
+              >
+                <Plus size={13} />
+                <span>Add Application</span>
+              </button>
             )}
           </div>
         );

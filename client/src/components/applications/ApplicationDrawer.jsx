@@ -6,12 +6,14 @@ import {
   ExternalLink,
   Pencil,
   Plus,
+  Sparkles,
   Trash2,
   UserCheck,
   X,
 } from 'lucide-react';
 import { INTERVIEW_OUTCOMES, STAGES } from '../../constants/pipeline';
 import { formatDate, formatDateTime, formatSalary } from '../../utils/formatters';
+import { getStageMotivation } from '../../utils/stageMotivation';
 import { OutcomeBadge, PriorityBadge, StageBadge } from '../common/Badges';
 import CompanyMonogram from '../common/CompanyMonogram';
 
@@ -115,6 +117,32 @@ export default function ApplicationDrawer({
 
         {/* Stage & Summary */}
         <div className="drawer-section">
+          {(() => {
+            const mood = getStageMotivation(application.status);
+            return (
+              <div
+                className="stage-coaching-banner"
+                style={{
+                  background: mood.bg,
+                  border: `1px solid ${mood.border}`,
+                  boxShadow: mood.glow,
+                }}
+              >
+                <div className="stage-coaching-icon" style={{ color: mood.accent }}>
+                  <Sparkles size={15} />
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 13, color: mood.accent }}>
+                    {mood.title}
+                  </div>
+                  <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                    {mood.message}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           <div
             style={{
               display: 'flex',

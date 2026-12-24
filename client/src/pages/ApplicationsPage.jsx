@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Columns3, Download, Plus, Search, Table2 } from 'lucide-react';
+import { Download, Plus, Search } from 'lucide-react';
 import { applicationApi } from '../api/applications.api';
 import { PRIORITIES, SOURCES, STAGES } from '../constants/pipeline';
 import { useToast } from '../hooks/useToast';
 import { exportApplicationsToCsv } from '../utils/exportCsv';
+import { getStageToastMessage } from '../utils/stageMotivation';
 import KanbanBoard from '../components/applications/KanbanBoard';
 import ApplicationTable from '../components/applications/ApplicationTable';
 import ApplicationModal from '../components/applications/ApplicationModal';
@@ -96,7 +97,7 @@ export default function ApplicationsPage() {
     } else {
       const created = await applicationApi.create(payload);
       setApplications((prev) => [created, ...prev]);
-      showToast('Application added');
+      showToast(getStageToastMessage(created.status, created.company));
     }
   };
 
@@ -117,7 +118,7 @@ export default function ApplicationsPage() {
         prev.map((a) => (a._id === updated._id ? updated : a))
       );
       if (selectedApp?._id === updated._id) setSelectedApp(updated);
-      showToast(`Moved to ${nextStatus}`);
+      showToast(getStageToastMessage(nextStatus, updated.company));
     } catch (err) {
       setApplications(previousApps);
       setSelectedApp(previousSelected);
@@ -186,21 +187,19 @@ export default function ApplicationsPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <div className="view-toggle">
+          <div className="pill-toggle">
             <button
               type="button"
               className={viewMode === 'board' ? 'active' : ''}
               onClick={() => setViewMode('board')}
             >
-              <Columns3 size={14} />
-              Board
+              Kanban
             </button>
             <button
               type="button"
               className={viewMode === 'table' ? 'active' : ''}
               onClick={() => setViewMode('table')}
             >
-              <Table2 size={14} />
               Table
             </button>
           </div>
@@ -220,7 +219,7 @@ export default function ApplicationsPage() {
 
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-navy"
             onClick={() => openCreateModal('applied')}
           >
             <Plus size={15} />

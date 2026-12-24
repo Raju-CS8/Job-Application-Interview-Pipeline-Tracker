@@ -70,6 +70,7 @@ export default function InterviewsPage() {
   const [error, setError] = useState('');
   const [viewMonth, setViewMonth] = useState(() => new Date());
   const [selectedDay, setSelectedDay] = useState(() => new Date());
+  const [viewMode, setViewMode] = useState('calendar');
   const { toast, showToast, clearToast } = useToast();
 
   const loadInterviews = async () => {
@@ -138,7 +139,23 @@ export default function InterviewsPage() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="pill-toggle">
+            <button
+              type="button"
+              className={viewMode === 'calendar' ? 'active' : ''}
+              onClick={() => setViewMode('calendar')}
+            >
+              Calendar
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'list' ? 'active' : ''}
+              onClick={() => setViewMode('list')}
+            >
+              List
+            </button>
+          </div>
           <select
             className="select select-inline"
             value={outcomeFilter}
@@ -151,16 +168,14 @@ export default function InterviewsPage() {
               </option>
             ))}
           </select>
-          <Link to="/applications" className="btn btn-primary btn-sm">
-            Schedule
-          </Link>
         </div>
       </div>
 
       {error && <div className="alert-error">{error}</div>}
 
-      <div className="interviews-grid">
+      <div className={viewMode === 'calendar' ? 'interviews-grid' : 'list-stack'}>
         {/* Interactive Mini Calendar */}
+        {viewMode === 'calendar' && (
         <section className="card">
           <div className="calendar-header">
             <button
@@ -216,6 +231,7 @@ export default function InterviewsPage() {
             })}
           </div>
         </section>
+        )}
 
         {/* Upcoming Interviews */}
         <section className="card">

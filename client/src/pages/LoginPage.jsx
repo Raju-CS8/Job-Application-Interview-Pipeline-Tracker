@@ -31,10 +31,8 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <h1 className="auth-heading">Welcome back</h1>
-      <p className="auth-subcopy">
-        Track your applications, manage interviews and get hired.
-      </p>
+      <h1 className="auth-heading">Welcome back 👋</h1>
+      <p className="auth-subcopy">Sign in to continue your journey</p>
 
       {error && (
         <div className="alert-error" role="alert">
@@ -46,10 +44,10 @@ export default function LoginPage() {
         <div
           style={{
             background: 'var(--brand-soft)',
-            border: '1px solid #bfdbfe',
-            color: '#1e40af',
+            border: '1px solid #c7d2fe',
+            color: '#4338ca',
             padding: '9px 12px',
-            borderRadius: 8,
+            borderRadius: 9,
             fontSize: 12.5,
             marginBottom: 14,
           }}
@@ -111,7 +109,7 @@ export default function LoginPage() {
             className="auth-link"
             style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13 }}
             onClick={() =>
-              setNotice('Password reset via email requires SMTP configuration. Contact your workspace admin.')
+              setNotice('Password reset via email requires SMTP configuration.')
             }
           >
             Forgot password?
@@ -124,22 +122,45 @@ export default function LoginPage() {
           disabled={submitting}
         >
           <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
-          {!submitting && <ArrowRight size={16} />}
+          {!submitting && <ArrowRight size={16} className="arrow-slide" />}
         </button>
       </form>
 
       <div className="auth-divider">or</div>
 
-      <button
-        type="button"
-        className="btn btn-secondary auth-submit"
-        onClick={() =>
-          setNotice('GitHub OAuth requires a registered OAuth App. Please sign in or create an account with email.')
-        }
-      >
-        <Github size={16} />
-        <span>Continue with GitHub</span>
-      </button>
+      <div className="auth-social-row">
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          style={{ padding: '9px 10px' }}
+          onClick={() =>
+            setNotice('Google OAuth requires client credentials. Please sign in with email.')
+          }
+        >
+          <span
+            style={{
+              fontWeight: 800,
+              color: '#ea4335',
+              fontSize: 14,
+              lineHeight: 1,
+            }}
+          >
+            G
+          </span>
+          <span>Google</span>
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          style={{ padding: '9px 10px' }}
+          onClick={() =>
+            setNotice('GitHub OAuth requires an OAuth App. Please sign in with email.')
+          }
+        >
+          <Github size={15} />
+          <span>GitHub</span>
+        </button>
+      </div>
 
       <p className="auth-switch">
         Don&apos;t have an account? <Link to="/register">Create one</Link>

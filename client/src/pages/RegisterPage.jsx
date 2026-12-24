@@ -42,10 +42,8 @@ export default function RegisterPage() {
 
   return (
     <AuthShell>
-      <h1 className="auth-heading">Create your account</h1>
-      <p className="auth-subcopy">
-        Set up your workspace to track applications and interviews.
-      </p>
+      <h1 className="auth-heading">Start your journey</h1>
+      <p className="auth-subcopy">Create your personal TrackHire workspace</p>
 
       {error && (
         <div className="alert-error" role="alert">
@@ -142,8 +140,8 @@ export default function RegisterPage() {
           style={{ marginTop: 4 }}
           disabled={submitting}
         >
-          <span>{submitting ? 'Creating account...' : 'Create account'}</span>
-          {!submitting && <ArrowRight size={16} />}
+          <span>{submitting ? 'Creating workspace...' : 'Create account'}</span>
+          {!submitting && <ArrowRight size={16} className="arrow-slide" />}
         </button>
       </form>
 

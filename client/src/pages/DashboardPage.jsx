@@ -4,64 +4,38 @@ import {
   ArrowRight,
   Award,
   Briefcase,
-  Calendar,
+  CalendarClock,
   FileText,
   TrendingUp,
+  Trophy,
+  Zap,
 } from 'lucide-react';
+import {
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+} from 'recharts';
 import { analyticsApi } from '../api/analytics.api';
-import { applicationApi } from '../api/applications.api';
 import { getStageMeta } from '../constants/pipeline';
+import { formatDateTime } from '../utils/formatters';
 import StatCard from '../components/common/StatCard';
+import CompanyMonogram from '../components/common/CompanyMonogram';
 import { DashboardSkeleton } from '../components/common/Skeleton';
 
-const PIPELINE_LEGEND_STAGES = [
-  'wishlist',
-  'interview',
-  'applied',
-  'offer',
-  'screening',
-  'rejected',
-];
+const RADAR_STAGES = ['applied', 'interview', 'offer', 'rejected', 'withdrawn'];
 
-function formatRelativeTime(dateStr) {
-  if (!dateStr) return '';
-  const diffMs = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.max(1, Math.round(diffMs / 60000));
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.round(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.round(hrs / 24);
-  if (days < 30) return `${days}d ago`;
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function describeActivity(entry, company) {
-  switch (entry.toStatus) {
-    case 'wishlist':
-      return `Saved ${company} to wishlist`;
-    case 'applied':
-      return `Applied to ${company}`;
-    case 'screening':
-      return `Screening update from ${company}`;
-    case 'interview':
-      return `Interview scheduled with ${company}`;
-    case 'offer':
-      return `Offer received from ${company}`;
-    case 'rejected':
-      return `Application closed at ${company}`;
-    case 'withdrawn':
-      return `Withdrew application at ${company}`;
-    default:
-      return `Updated ${company}`;
-  }
+function getCountdownLabel(dateStr) {
+  const target = new Date(dateStr);
+  const diffDays = Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return 'Today';
+  if (diffDays === 1) return 'In 1 day';
+  return `In ${diffDays} days`;
 }
 
 export default function DashboardPage() {
   const [data, setData] = useState(null);
-  const [apps, setApps] = useState([]);
   const [range, setRange] = useState('30');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -69,14 +43,9 @@ export default function DashboardPage() {
   useEffect(() => {
     setLoading(true);
     setError('');
-    Promise.all([
-      analyticsApi.getOverview(),
-      applicationApi.list({ limit: 50, sortBy: 'updatedAt', sortOrder: 'desc' }),
-    ])
-      .then(([overview, appRes]) => {
-        setData(overview);
-        setApps(appRes.items || []);
-      })
+    analyticsApi
+      .getOverview()
+      .then((overview) => setData(overview))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -87,36 +56,64 @@ export default function DashboardPage() {
     return map;
   }, [data]);
 
-  const totalPipeline = useMemo(() => {
-    const values = Array.from(stageCounts.values());
-    return values.reduce((sum, n) => sum + n, 0);
-  }, [stageCounts]);
+  const radarData = useMemo(
+    () =>
+      RADAR_STAGES.map((stageId) => {
+        const meta = getStageMeta(stageId);
+        return {
+          name: meta.label,
+          value: stageCounts.get(stageId) || 0,
+          color: meta.color,
+        };
+      }),
+    [stageCounts]
+  );
 
-  const recentActivity = useMemo(() => {
-    const events = [];
-    apps.forEach((app) => {
-      const history = app.statusHistory || [];
-      if (history.length > 0) {
-        const latest = history[history.length - 1];
-        events.push({
-          id: `${app._id}-${latest._id || latest.changedAt}`,
-          text: describeActivity(latest, app.company),
-          color: getStageMeta(latest.toStatus).color,
-          time: latest.changedAt || app.updatedAt,
-        });
-      } else {
-        events.push({
-          id: app._id,
-          text: `Applied to ${app.company}`,
-          color: getStageMeta(app.status).color,
-          time: app.updatedAt || app.appliedDate,
-        });
+  const activeRadarData = radarData.filter((d) => d.value > 0);
+  const summary = data?.summary || {};
+  const upcoming = data?.upcomingInterviews || [];
+
+  const nextStep = upcoming[0]
+    ? {
+        title: `Prepare for your ${upcoming[0].company} interview`,
+        subtitle: `${upcoming[0].roundName} · ${formatDateTime(upcoming[0].scheduledAt)}`,
+        cta: 'Start Prep',
+        to: '/interviews',
       }
-    });
-    return events
-      .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
-      .slice(0, 5);
-  }, [apps]);
+    : (summary.totalApplications || 0) === 0
+      ? {
+          title: 'Add your first application to start tracking',
+          subtitle: 'Build momentum — every great offer starts with one application.',
+          cta: 'Add Application',
+          to: '/applications?new=1',
+        }
+      : {
+          title: 'Review active applications & follow up',
+          subtitle: 'A timely follow-up can double your response rate.',
+          cta: 'Open Pipeline',
+          to: '/applications',
+        };
+
+  const motivationCopy =
+    summary.offersCount > 0
+      ? {
+          title: 'You landed an offer!',
+          desc: 'Huge congratulations — wishing you unstoppable growth and future success.',
+        }
+      : upcoming.length > 0
+        ? {
+            title: 'Go rock your interviews!',
+            desc: 'You earned these rounds — stay calm, trust your prep, and shine.',
+          }
+        : summary.totalApplications > 0
+          ? {
+              title: "You're doing great!",
+              desc: 'Consistency wins. Every application moves you closer to the right role.',
+            }
+          : {
+              title: 'Your journey starts now!',
+              desc: 'Save target roles, apply steadily, and celebrate every milestone.',
+            };
 
   if (loading) {
     return <DashboardSkeleton />;
@@ -126,17 +123,12 @@ export default function DashboardPage() {
     return <div className="alert-error">{error}</div>;
   }
 
-  const summary = data?.summary || {};
-  const barStages = ['wishlist', 'applied', 'screening', 'interview', 'offer', 'rejected', 'withdrawn'];
-
   return (
     <div>
       <div className="page-header">
         <div>
           <h1 className="page-title">Overview</h1>
-          <p className="page-subtitle">
-            Here&apos;s a snapshot of your job search progress.
-          </p>
+          <p className="page-subtitle">Your career journey at a glance</p>
         </div>
 
         <select
@@ -152,23 +144,25 @@ export default function DashboardPage() {
         </select>
       </div>
 
-      {/* 4 KPI Cards */}
+      {/* 4 Sparkline KPI Cards */}
       <div className="stats-grid">
         <StatCard
           label="Applications"
           value={summary.totalApplications || 0}
           trend={summary.appliedThisWeek > 0 ? `+${summary.appliedThisWeek}` : null}
           icon={FileText}
-          iconBg="#eff6ff"
-          iconColor="#2563eb"
+          iconBg="#eef2ff"
+          iconColor="#4f46e5"
+          sparkColor="#6366f1"
         />
         <StatCard
           label="Interviews"
-          value={data?.upcomingInterviews?.length || summary.interviewStageCount || 0}
+          value={upcoming.length || summary.interviewStageCount || 0}
           trend={summary.interviewStageCount > 0 ? `${summary.interviewStageCount} total` : null}
           icon={Briefcase}
-          iconBg="#eef2ff"
-          iconColor="#4f46e5"
+          iconBg="#f5f3ff"
+          iconColor="#7c3aed"
+          sparkColor="#8b5cf6"
         />
         <StatCard
           label="Offers"
@@ -177,102 +171,163 @@ export default function DashboardPage() {
           icon={Award}
           iconBg="#fff7ed"
           iconColor="#ea580c"
+          sparkColor="#f59e0b"
         />
         <StatCard
           label="Response Rate"
           value={`${summary.responseRate || 0}%`}
-          trend={summary.responseRate > 0 ? `+${Math.min(100, summary.responseRate)}%` : null}
+          trend={summary.responseRate > 0 ? `${summary.responseRate}%` : null}
           icon={TrendingUp}
-          iconBg="#f5f3ff"
-          iconColor="#7c3aed"
+          iconBg="#ecfdf5"
+          iconColor="#059669"
+          sparkColor="#10b981"
         />
       </div>
 
-      {/* Application Pipeline + Recent Activity */}
+      {/* Career Radar + Upcoming Interviews */}
       <div className="overview-grid">
         <section className="card">
           <div className="card-header">
-            <h2 className="card-title">Application Pipeline</h2>
+            <h2 className="card-title">Career Radar</h2>
             <Link to="/applications" className="arrow-link">
-              Board <ArrowRight size={13} />
+              View details <ArrowRight size={13} />
             </Link>
           </div>
 
-          <div className="pipeline-bar" role="img" aria-label="Application pipeline breakdown">
-            {totalPipeline > 0 ? (
-              barStages.map((stageId) => {
-                const count = stageCounts.get(stageId) || 0;
-                if (!count) return null;
-                const meta = getStageMeta(stageId);
-                return (
-                  <div
-                    key={stageId}
-                    className="pipeline-segment"
-                    title={`${meta.label}: ${count}`}
-                    style={{
-                      width: `${(count / totalPipeline) * 100}%`,
-                      backgroundColor: meta.color,
+          <div className="radar-wrap">
+            <div className="radar-chart-box">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={
+                      activeRadarData.length > 0
+                        ? activeRadarData
+                        : [{ name: 'Empty', value: 1, color: '#e2e8f0' }]
+                    }
+                    dataKey="value"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={56}
+                    outerRadius={78}
+                    paddingAngle={activeRadarData.length > 1 ? 4 : 0}
+                    cornerRadius={6}
+                    stroke="none"
+                  >
+                    {(activeRadarData.length > 0
+                      ? activeRadarData
+                      : [{ name: 'Empty', color: '#e2e8f0' }]
+                    ).map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: 8,
+                      border: '1px solid #cbd5e1',
+                      fontSize: 12.5,
                     }}
                   />
-                );
-              })
-            ) : (
-              <div style={{ width: '100%', background: 'var(--surface-muted)' }} />
-            )}
-          </div>
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="radar-center">
+                <strong>{summary.totalApplications || 0}</strong>
+                <span>Total</span>
+              </div>
+            </div>
 
-          <div className="pipeline-legend">
-            {PIPELINE_LEGEND_STAGES.map((stageId) => {
-              const meta = getStageMeta(stageId);
-              const count = stageCounts.get(stageId) || 0;
-              return (
-                <div key={stageId} className="pipeline-legend-row">
-                  <span className="pipeline-legend-left">
+            <div className="radar-legend">
+              {radarData.map((row) => (
+                <div key={row.name} className="radar-legend-row">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, color: 'var(--text-secondary)' }}>
                     <span
                       className="pipeline-dot"
-                      style={{ backgroundColor: meta.color }}
+                      style={{ backgroundColor: row.color }}
                     />
-                    {meta.label}
+                    {row.name}
                   </span>
-                  <span className="pipeline-legend-count">{count}</span>
+                  <strong className="mono">{row.value}</strong>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </section>
 
         <section className="card">
           <div className="card-header">
-            <h2 className="card-title">Recent Activity</h2>
-            <Link to="/applications" className="arrow-link">
+            <h2 className="card-title">Upcoming Interviews</h2>
+            <Link to="/interviews" className="arrow-link">
               View all <ArrowRight size={13} />
             </Link>
           </div>
 
-          {recentActivity.length > 0 ? (
-            <div className="activity-list">
-              {recentActivity.map((item) => (
-                <div key={item.id} className="activity-row">
-                  <div className="activity-left">
-                    <span
-                      className="pipeline-dot"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    <span>{item.text}</span>
+          {upcoming.length > 0 ? (
+            <div className="list-stack">
+              {upcoming.slice(0, 3).map((iv) => (
+                <div key={iv._id} className="list-row">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                    <CompanyMonogram name={iv.company} size={34} />
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 13.5 }}>{iv.company}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                        {iv.role} · {formatDateTime(iv.scheduledAt)}
+                      </div>
+                    </div>
                   </div>
-                  <span className="activity-time">{formatRelativeTime(item.time)}</span>
+                  <span className="countdown-pill">
+                    {getCountdownLabel(iv.scheduledAt)}
+                  </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="empty-state" style={{ padding: '28px 16px' }}>
-              <Calendar size={20} style={{ marginBottom: 8, opacity: 0.6 }} />
-              <p style={{ fontSize: 13 }}>
-                No activity yet. Add your first job application to get started.
+            <div className="empty-panel" style={{ padding: '28px 18px' }}>
+              <div className="empty-halo">
+                <CalendarClock size={18} />
+              </div>
+              <div className="empty-title">No interviews scheduled yet</div>
+              <p className="empty-desc" style={{ marginBottom: 10 }}>
+                Once a company schedules a round, it will appear right here with a countdown.
               </p>
             </div>
           )}
         </section>
+      </div>
+
+      {/* Next Steps + Dynamic Gradient Motivation Card */}
+      <div className="coaching-grid">
+        <div className="next-step-card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div className="next-step-icon">
+              <Zap size={19} />
+            </div>
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>
+                Next Steps
+              </div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>
+                {nextStep.title}
+              </div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                {nextStep.subtitle}
+              </div>
+            </div>
+          </div>
+
+          <Link to={nextStep.to} className="btn btn-primary btn-sm">
+            <span>{nextStep.cta}</span>
+            <ArrowRight size={14} className="arrow-slide" />
+          </Link>
+        </div>
+
+        <div className="motivation-card">
+          <div className="motivation-badge">
+            <Trophy size={18} />
+          </div>
+          <div style={{ fontSize: 16, fontWeight: 700 }}>{motivationCopy.title}</div>
+          <div style={{ fontSize: 12.5, opacity: 0.9, lineHeight: 1.45 }}>
+            {motivationCopy.desc}
+          </div>
+        </div>
       </div>
     </div>
   );

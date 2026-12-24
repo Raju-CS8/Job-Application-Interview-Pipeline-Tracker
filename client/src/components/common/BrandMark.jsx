@@ -1,8 +1,4 @@
-export default function BrandMark({ size = 28, theme = 'dark' }) {
-  const isLightOnDark = theme === 'dark';
-  const bg = isLightOnDark ? '#ffffff' : '#141e33';
-  const fg = isLightOnDark ? '#141e33' : '#ffffff';
-
+export default function BrandMark({ size = 28 }) {
   return (
     <svg
       width={size}
@@ -11,12 +7,27 @@ export default function BrandMark({ size = 28, theme = 'dark' }) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ flexShrink: 0, display: 'block' }}
+      style={{
+        flexShrink: 0,
+        display: 'block',
+        filter: 'drop-shadow(0 4px 10px rgba(99, 102, 241, 0.45))',
+      }}
     >
-      <rect width="32" height="32" rx="7" fill={bg} />
+      <defs>
+        <linearGradient id="thPlaneGrad" x1="2" y1="4" x2="30" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6366f1" />
+          <stop offset="55%" stopColor="#7c3aed" />
+          <stop offset="100%" stopColor="#a855f7" />
+        </linearGradient>
+      </defs>
       <path
-        d="M9.5 10.5H22.5V13.6H17.65V22.5H14.35V13.6H9.5V10.5Z"
-        fill={fg}
+        d="M28.6 4.1a1.2 1.2 0 0 0-1.26-.2L3.9 13.7a1.2 1.2 0 0 0 .06 2.24l9.12 3.12 3.12 9.12a1.2 1.2 0 0 0 2.24.06l9.8-23.44a1.2 1.2 0 0 0-.34-1.3Z"
+        fill="url(#thPlaneGrad)"
+      />
+      <path
+        d="M13.08 19.06 26.8 6.4l-9.6 15.86-4.12-3.2Z"
+        fill="#ffffff"
+        fillOpacity="0.26"
       />
     </svg>
   );
