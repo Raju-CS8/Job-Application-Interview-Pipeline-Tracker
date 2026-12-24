@@ -68,7 +68,7 @@ export default function AuthShell({ children }) {
             <div style={{ fontWeight: 600, color: '#ffffff' }}>
               Stay focused from apply to offer
             </div>
-            <div style={{ fontSize: 12, color: '#c4b5fd' }}>
+            <div style={{ fontSize: 12, color: '#a7f3d0' }}>
               Stage-aware encouragement built into your workflow
             </div>
           </div>

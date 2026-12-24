@@ -10,14 +10,14 @@ export default function BrandMark({ size = 28 }) {
       style={{
         flexShrink: 0,
         display: 'block',
-        filter: 'drop-shadow(0 4px 10px rgba(99, 102, 241, 0.45))',
+        filter: 'drop-shadow(0 4px 10px rgba(16, 185, 129, 0.42))',
       }}
     >
       <defs>
         <linearGradient id="thPlaneGrad" x1="2" y1="4" x2="30" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#6366f1" />
-          <stop offset="55%" stopColor="#7c3aed" />
-          <stop offset="100%" stopColor="#a855f7" />
+          <stop offset="0%" stopColor="#10b981" />
+          <stop offset="55%" stopColor="#059669" />
+          <stop offset="100%" stopColor="#0f766e" />
         </linearGradient>
       </defs>
       <path
@@ -27,7 +27,7 @@ export default function BrandMark({ size = 28 }) {
       <path
         d="M13.08 19.06 26.8 6.4l-9.6 15.86-4.12-3.2Z"
         fill="#ffffff"
-        fillOpacity="0.26"
+        fillOpacity="0.28"
       />
     </svg>
   );

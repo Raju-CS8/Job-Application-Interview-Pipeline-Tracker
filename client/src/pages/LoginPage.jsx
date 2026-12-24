@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Github, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthShell from '../components/layout/AuthShell';
 
@@ -31,7 +31,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <h1 className="auth-heading">Welcome back 👋</h1>
+      <h1 className="auth-heading">Welcome back</h1>
       <p className="auth-subcopy">Sign in to continue your journey</p>
 
       {error && (
@@ -44,8 +44,8 @@ export default function LoginPage() {
         <div
           style={{
             background: 'var(--brand-soft)',
-            border: '1px solid #c7d2fe',
-            color: '#4338ca',
+            border: '1px solid #a7f3d0',
+            color: '#065f46',
             padding: '9px 12px',
             borderRadius: 9,
             fontSize: 12.5,
@@ -125,42 +125,6 @@ export default function LoginPage() {
           {!submitting && <ArrowRight size={16} className="arrow-slide" />}
         </button>
       </form>
-
-      <div className="auth-divider">or</div>
-
-      <div className="auth-social-row">
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          style={{ padding: '9px 10px' }}
-          onClick={() =>
-            setNotice('Google OAuth requires client credentials. Please sign in with email.')
-          }
-        >
-          <span
-            style={{
-              fontWeight: 800,
-              color: '#ea4335',
-              fontSize: 14,
-              lineHeight: 1,
-            }}
-          >
-            G
-          </span>
-          <span>Google</span>
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          style={{ padding: '9px 10px' }}
-          onClick={() =>
-            setNotice('GitHub OAuth requires an OAuth App. Please sign in with email.')
-          }
-        >
-          <Github size={15} />
-          <span>GitHub</span>
-        </button>
-      </div>
 
       <p className="auth-switch">
         Don&apos;t have an account? <Link to="/register">Create one</Link>

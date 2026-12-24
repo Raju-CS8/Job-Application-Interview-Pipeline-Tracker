@@ -151,26 +151,26 @@ export default function DashboardPage() {
           value={summary.totalApplications || 0}
           trend={summary.appliedThisWeek > 0 ? `+${summary.appliedThisWeek}` : null}
           icon={FileText}
-          iconBg="#eef2ff"
-          iconColor="#4f46e5"
-          sparkColor="#6366f1"
+          iconBg="#ecfdf5"
+          iconColor="#059669"
+          sparkColor="#10b981"
         />
         <StatCard
           label="Interviews"
           value={upcoming.length || summary.interviewStageCount || 0}
           trend={summary.interviewStageCount > 0 ? `${summary.interviewStageCount} total` : null}
           icon={Briefcase}
-          iconBg="#f5f3ff"
-          iconColor="#7c3aed"
-          sparkColor="#8b5cf6"
+          iconBg="#fff7ed"
+          iconColor="#c2410c"
+          sparkColor="#ea580c"
         />
         <StatCard
           label="Offers"
           value={summary.offersCount || 0}
           trend={summary.offerRate > 0 ? `${summary.offerRate}%` : null}
           icon={Award}
-          iconBg="#fff7ed"
-          iconColor="#ea580c"
+          iconBg="#fffbeb"
+          iconColor="#b45309"
           sparkColor="#f59e0b"
         />
         <StatCard
@@ -178,9 +178,9 @@ export default function DashboardPage() {
           value={`${summary.responseRate || 0}%`}
           trend={summary.responseRate > 0 ? `${summary.responseRate}%` : null}
           icon={TrendingUp}
-          iconBg="#ecfdf5"
-          iconColor="#059669"
-          sparkColor="#10b981"
+          iconBg="#f0fdfa"
+          iconColor="#0f766e"
+          sparkColor="#14b8a6"
         />
       </div>
 

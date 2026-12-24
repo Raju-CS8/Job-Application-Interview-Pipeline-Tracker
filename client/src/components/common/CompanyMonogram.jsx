@@ -1,10 +1,10 @@
 const MONOGRAM_PALETTES = [
   { bg: '#ecece6', fg: '#2b2b27' },
-  { bg: '#e8eff5', fg: '#1d4e89' },
-  { bg: '#e7f2ef', fg: '#0f6b4e' },
-  { bg: '#f6ede3', fg: '#9a5b13' },
-  { bg: '#e9f1f3', fg: '#0e6270' },
-  { bg: '#f3e9e9', fg: '#8f3030' },
+  { bg: '#e6f4ee', fg: '#047857' },
+  { bg: '#f0fdfa', fg: '#0f766e' },
+  { bg: '#fef3c7', fg: '#b45309' },
+  { bg: '#ffedd5', fg: '#c2410c' },
+  { bg: '#fee2e2', fg: '#b91c1c' },
 ];
 
 export default function CompanyMonogram({ name = '', size = 28 }) {
