@@ -1,19 +1,19 @@
 export const STAGES = [
-  { id: 'wishlist', label: 'Wishlist', color: '#64748b', bg: '#f1f5f9' },
-  { id: 'applied', label: 'Applied', color: '#2563eb', bg: '#eff6ff' },
-  { id: 'screening', label: 'Screening', color: '#7c3aed', bg: '#f5f3ff' },
-  { id: 'interview', label: 'Interview', color: '#d97706', bg: '#fffbeb' },
-  { id: 'offer', label: 'Offer', color: '#059669', bg: '#ecfdf5' },
-  { id: 'rejected', label: 'Rejected', color: '#dc2626', bg: '#fef2f2' },
-  { id: 'withdrawn', label: 'Withdrawn', color: '#475569', bg: '#e2e8f0' },
+  { id: 'wishlist', label: 'Wishlist', color: '#57534e', bg: '#f1f0ec' },
+  { id: 'applied', label: 'Applied', color: '#1d4e89', bg: '#ecf2f8' },
+  { id: 'screening', label: 'Screening', color: '#0e6270', bg: '#eaf3f5' },
+  { id: 'interview', label: 'Interview', color: '#9a5b13', bg: '#fbf3e7' },
+  { id: 'offer', label: 'Offer', color: '#0f6b4e', bg: '#ebf5f1' },
+  { id: 'rejected', label: 'Rejected', color: '#a62c2c', bg: '#fbecec' },
+  { id: 'withdrawn', label: 'Withdrawn', color: '#615e57', bg: '#efeee9' },
 ];
 
 export const BOARD_STAGES = ['wishlist', 'applied', 'screening', 'interview', 'offer'];
 
 export const PRIORITIES = [
-  { id: 'high', label: 'High', color: '#dc2626', bg: '#fef2f2' },
-  { id: 'medium', label: 'Medium', color: '#d97706', bg: '#fffbeb' },
-  { id: 'low', label: 'Low', color: '#0284c7', bg: '#f0f9ff' },
+  { id: 'high', label: 'High', color: '#a62c2c', bg: '#fbecec' },
+  { id: 'medium', label: 'Medium', color: '#9a5b13', bg: '#fbf3e7' },
+  { id: 'low', label: 'Low', color: '#52524e', bg: '#f1f0ec' },
 ];
 
 export const WORK_MODES = ['remote', 'hybrid', 'onsite'];
@@ -29,11 +29,11 @@ export const SOURCES = [
 ];
 
 export const INTERVIEW_OUTCOMES = [
-  { id: 'scheduled', label: 'Scheduled', color: '#2563eb', bg: '#eff6ff' },
-  { id: 'passed', label: 'Passed', color: '#059669', bg: '#ecfdf5' },
-  { id: 'pending', label: 'Pending', color: '#d97706', bg: '#fffbeb' },
-  { id: 'failed', label: 'Failed', color: '#dc2626', bg: '#fef2f2' },
-  { id: 'cancelled', label: 'Cancelled', color: '#64748b', bg: '#f1f5f9' },
+  { id: 'scheduled', label: 'Scheduled', color: '#1d4e89', bg: '#ecf2f8' },
+  { id: 'passed', label: 'Passed', color: '#0f6b4e', bg: '#ebf5f1' },
+  { id: 'pending', label: 'Pending', color: '#9a5b13', bg: '#fbf3e7' },
+  { id: 'failed', label: 'Failed', color: '#a62c2c', bg: '#fbecec' },
+  { id: 'cancelled', label: 'Cancelled', color: '#615e57', bg: '#efeee9' },
 ];
 
 export function getStageMeta(stageId) {

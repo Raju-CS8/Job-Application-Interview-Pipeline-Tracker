@@ -99,11 +99,9 @@ export default function DashboardPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">
-            Welcome back, {user?.name?.split(' ')[0]}
-          </h1>
+          <h1 className="page-title">Overview</h1>
           <p className="page-subtitle">
-            Tracking your pipeline toward <strong>{user?.targetRole || 'your next role'}</strong>
+            {user?.name} · Targeting <strong style={{ color: 'var(--text)' }}>{user?.targetRole || 'your next role'}</strong>
           </p>
         </div>
         <button
@@ -111,66 +109,58 @@ export default function DashboardPage() {
           className="btn btn-primary"
           onClick={() => setModalOpen(true)}
         >
-          <Plus size={16} />
-          New Application
+          <Plus size={15} />
+          Add application
         </button>
       </div>
 
       <div className="stats-grid">
         <StatCard
-          label="Total Applications"
+          label="Total applications"
           value={summary.totalApplications || 0}
-          hint={`${summary.activeApplications || 0} currently active`}
+          hint={`${summary.activeApplications || 0} active in pipeline`}
           icon={Briefcase}
-          tint="#eef2ff"
-          iconColor="#4f46e5"
         />
         <StatCard
-          label="Response Rate"
+          label="Response rate"
           value={`${summary.responseRate || 0}%`}
-          hint={`${summary.interviewStageCount || 0} reached interview/offer`}
+          hint={`${summary.interviewStageCount || 0} reached interview or offer`}
           icon={TrendingUp}
-          tint="#f0f9ff"
-          iconColor="#0284c7"
         />
         <StatCard
-          label="Upcoming Interviews"
+          label="Upcoming interviews"
           value={data?.upcomingInterviews?.length || 0}
-          hint="Scheduled interview rounds"
+          hint="Scheduled rounds ahead"
           icon={CalendarClock}
-          tint="#fffbeb"
-          iconColor="#d97706"
         />
         <StatCard
-          label="Offers Received"
+          label="Offers"
           value={summary.offersCount || 0}
-          hint={`${summary.offerRate || 0}% conversion rate`}
+          hint={`${summary.offerRate || 0}% overall conversion`}
           icon={Award}
-          tint="#ecfdf5"
-          iconColor="#059669"
         />
       </div>
 
       {/* Weekly Goal Progress */}
-      <div className="card" style={{ marginBottom: 20 }}>
+      <div className="card" style={{ marginBottom: 16 }}>
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 8,
+            marginBottom: 10,
             gap: 12,
             flexWrap: 'wrap',
           }}
         >
           <div>
-            <span className="card-title">Weekly Application Goal</span>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 10 }}>
-              {summary.appliedThisWeek || 0} of {summary.weeklyGoal || 10} applications submitted this week
+            <span className="card-title">Weekly application target</span>
+            <span style={{ fontSize: 12.5, color: 'var(--text-muted)', marginLeft: 10 }}>
+              <span className="mono">{summary.appliedThisWeek || 0}/{summary.weeklyGoal || 10}</span> submitted this week
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <strong style={{ color: 'var(--primary)', fontSize: 14 }}>{goalPct}%</strong>
+            <strong className="mono" style={{ color: 'var(--accent)', fontSize: 13 }}>{goalPct}%</strong>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -182,8 +172,8 @@ export default function DashboardPage() {
                 setEditingGoal((v) => !v);
               }}
             >
-              <Pencil size={13} />
-              Edit Goal
+              <Pencil size={12} />
+              Edit target
             </button>
           </div>
         </div>
@@ -254,9 +244,9 @@ export default function DashboardPage() {
             <h3 className="card-title">Upcoming Interviews</h3>
             <Link
               to="/interviews"
-              style={{ fontSize: 12.5, color: 'var(--primary)', fontWeight: 600 }}
+              style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}
             >
-              View all →
+              View schedule →
             </Link>
           </div>
           {data?.upcomingInterviews?.length ? (
@@ -301,7 +291,7 @@ export default function DashboardPage() {
             <h3 className="card-title">Follow-up Reminders (Next 7 Days)</h3>
             <Link
               to="/applications"
-              style={{ fontSize: 12.5, color: 'var(--primary)', fontWeight: 600 }}
+              style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}
             >
               Open pipeline →
             </Link>

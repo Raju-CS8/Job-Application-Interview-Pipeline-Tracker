@@ -61,7 +61,7 @@ export default function InterviewsPage() {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <strong style={{ fontSize: 15 }}>{item.company}</strong>
           <span style={{ color: 'var(--text-muted)' }}>·</span>
-          <span style={{ fontWeight: 600, color: 'var(--primary)' }}>{item.roundName}</span>
+          <span style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{item.roundName}</span>
           <OutcomeBadge outcome={item.outcome} />
           <StageBadge status={item.applicationStatus} />
         </div>

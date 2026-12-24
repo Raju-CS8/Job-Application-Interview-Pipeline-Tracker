@@ -24,38 +24,40 @@ export function PipelineStageChart({ stageBreakdown }) {
     <div className="card">
       <div className="card-header">
         <div>
-          <h3 className="card-title">Pipeline Stage Breakdown</h3>
-          <p style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-            Live count of applications across every hiring stage
+          <h3 className="card-title">Pipeline distribution</h3>
+          <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
+            Active applications across every hiring stage
           </p>
         </div>
       </div>
 
-      <div style={{ width: '100%', height: 260 }}>
+      <div style={{ width: '100%', height: 256 }}>
         <ResponsiveContainer>
-          <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+          <BarChart data={chartData} margin={{ top: 6, right: 8, left: -20, bottom: 2 }}>
+            <CartesianGrid strokeDasharray="2 4" stroke="#e4e4de" vertical={false} />
             <XAxis
               dataKey="name"
-              tick={{ fontSize: 12, fill: '#64748b' }}
-              axisLine={false}
+              tick={{ fontSize: 11.5, fill: '#71716a' }}
+              axisLine={{ stroke: '#e4e4de' }}
               tickLine={false}
             />
             <YAxis
               allowDecimals={false}
-              tick={{ fontSize: 12, fill: '#64748b' }}
+              tick={{ fontSize: 11.5, fill: '#71716a' }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip
-              cursor={{ fill: '#f1f5f9' }}
+              cursor={{ fill: '#f6f6f4' }}
               contentStyle={{
-                borderRadius: 10,
-                border: '1px solid #e2e8f0',
-                fontSize: 13,
+                borderRadius: 6,
+                border: '1px solid #cfcfc7',
+                backgroundColor: '#ffffff',
+                fontSize: 12.5,
+                boxShadow: '0 4px 12px rgba(20,20,19,0.08)',
               }}
             />
-            <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={44}>
+            <Bar dataKey="count" radius={[3, 3, 0, 0]} maxBarSize={38}>
               {chartData.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
               ))}
@@ -72,16 +74,16 @@ export function SourceEffectivenessCard({ sourceEffectiveness }) {
     <div className="card">
       <div className="card-header">
         <div>
-          <h3 className="card-title">Channel & Source Effectiveness</h3>
-          <p style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-            Which job channels yield the highest recruiter response rate
+          <h3 className="card-title">Source response rate</h3>
+          <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
+            Channels generating replies and interview invites
           </p>
         </div>
       </div>
 
       {!sourceEffectiveness?.length ? (
-        <div className="empty-state" style={{ padding: 24 }}>
-          Add applications to analyze source performance.
+        <div className="empty-state" style={{ padding: 28 }}>
+          Add applications to track channel effectiveness.
         </div>
       ) : (
         <div className="list-stack" style={{ gap: 14 }}>
@@ -95,10 +97,9 @@ export function SourceEffectivenessCard({ sourceEffectiveness }) {
                   marginBottom: 5,
                 }}
               >
-                <strong>{item.source}</strong>
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  {item.responseRate}% response · {item.total} app
-                  {item.total > 1 ? 's' : ''}
+                <span style={{ fontWeight: 500, color: 'var(--text)' }}>{item.source}</span>
+                <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  {item.responseRate}% · {item.total} role{item.total > 1 ? 's' : ''}
                 </span>
               </div>
               <div className="progress-track">

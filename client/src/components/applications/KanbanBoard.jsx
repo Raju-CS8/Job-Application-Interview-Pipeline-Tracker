@@ -78,14 +78,15 @@ export default function KanbanBoard({ applications, onSelect, onMoveStage }) {
                       <div
                         style={{
                           fontSize: 11.5,
-                          color: '#b45309',
-                          background: '#fffbeb',
-                          padding: '3px 7px',
-                          borderRadius: 6,
+                          color: '#9a5b13',
+                          background: '#fbf3e7',
+                          padding: '2.5px 7px',
+                          borderRadius: 4,
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 4,
                           width: 'fit-content',
+                          fontWeight: 500,
                         }}
                       >
                         <Calendar size={11} />

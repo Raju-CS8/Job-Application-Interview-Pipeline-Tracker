@@ -1,12 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import {
-  Briefcase,
-  CalendarClock,
-  LayoutDashboard,
-  LogOut,
-  Target,
-} from 'lucide-react';
+import { Briefcase, CalendarClock, LayoutDashboard, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import BrandMark from '../common/BrandMark';
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -21,36 +16,35 @@ export default function Layout() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">
-            <Target size={20} />
-          </div>
+          <BrandMark size={26} />
           <div>
             <div className="brand-title">TrackHire</div>
-            <div className="brand-sub">Interview Pipeline</div>
+            <div className="brand-sub">Pipeline workspace</div>
           </div>
         </div>
 
-        <nav className="nav-links">
+        <nav className="nav-links" aria-label="Primary">
+          <div className="nav-section-label">Workspace</div>
           <NavLink
             to="/"
             end
             className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
           >
-            <LayoutDashboard size={18} />
-            <span>Dashboard</span>
+            <LayoutDashboard size={16} strokeWidth={1.85} />
+            <span>Overview</span>
           </NavLink>
           <NavLink
             to="/applications"
             className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
           >
-            <Briefcase size={18} />
+            <Briefcase size={16} strokeWidth={1.85} />
             <span>Applications</span>
           </NavLink>
           <NavLink
             to="/interviews"
             className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
           >
-            <CalendarClock size={18} />
+            <CalendarClock size={16} strokeWidth={1.85} />
             <span>Interviews</span>
           </NavLink>
         </nav>
@@ -64,7 +58,7 @@ export default function Layout() {
             </div>
           </div>
           <button type="button" className="btn btn-sidebar-logout" onClick={logout}>
-            <LogOut size={16} />
+            <LogOut size={15} strokeWidth={1.85} />
             <span>Sign out</span>
           </button>
         </div>
