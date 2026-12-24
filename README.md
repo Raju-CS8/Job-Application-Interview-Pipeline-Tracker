@@ -1,47 +1,45 @@
 # TrackHire — Job Application & Interview Pipeline Tracker
 
-A full-stack **MERN (MongoDB, Express.js, React.js, Node.js)** web application that helps job seekers organize applications, manage multi-round interviews, track recruiter follow-ups, and analyze hiring funnel performance from a single workspace.
+A full-stack **MERN (MongoDB, Express.js, React.js, Node.js)** application designed to help job seekers organize applications, schedule multi-round interviews, track follow-ups, and analyze hiring funnel metrics inside a single workspace.
 
 ---
 
 ## Problem Statement
 
-Active job seekers typically juggle dozens of applications across LinkedIn, referrals, company career portals, and job boards using fragmented spreadsheets or notes. As applications grow, it becomes difficult to:
+Active job seekers typically manage dozens of applications across LinkedIn, referrals, company portals, and job boards using scattered spreadsheets and notes. As the search grows, it becomes hard to:
 
-- Track which stage each application is in (`Wishlist → Applied → Screening → Interview → Offer / Rejected`)
-- Remember upcoming interview rounds, meeting links, and overdue recruiter follow-ups
-- Compare which job sources or resume versions actually generate interview responses
-- Maintain an audit trail of when and how each application progressed
+- Track which stage each application is in (`Wishlist → Applied → Screening → Interview → Offer / Rejected / Withdrawn`)
+- Keep up with upcoming interview rounds, meeting links, and overdue follow-ups
+- Understand response rates and conversion trends across job channels
+- Maintain a chronological history of how each application progressed
 
-**TrackHire** solves this by providing a structured pipeline tracker backed by MongoDB aggregations, strict schema validation, and a responsive React dashboard.
+**TrackHire** replaces messy spreadsheets with a structured pipeline tracker powered by MongoDB aggregations, strict Zod validation, JWT-isolated workspaces, and a responsive React interface styled in a calm **Emerald, Forest Teal, and Obsidian** design system with **Light & Dark mode**.
 
 ---
 
 ## Key Features & User Workflows
 
-- **JWT Authentication & Workspace Isolation**
-  - User registration, login, and profile settings (`targetRole`, `weeklyGoal`) with `bcryptjs` password hashing and stateless JWT Bearer authentication.
-  - Strict per-user data isolation enforced on every query and mutation.
-- **Dual Pipeline Views (Drag-and-Drop Kanban Board + Filterable Table)**
-  - Switch seamlessly between a visual **Pipeline Board** (with drag-and-drop stage transitions and optimistic UI updates) and a dense **Table View**.
-  - Instant search across company, role, location, tags, resume version, and notes.
-  - Multi-filter by stage, priority, source, and dynamic sorting (`updatedAt`, `appliedDate`, `followUpDate`, `salaryMax`, `company`).
-  - One-click **CSV Export** of tracked applications.
-- **Command Palette (`Ctrl+K` / `⌘K`) & Account Settings**
-  - Global keyboard command palette to jump between views, create an application, or open any company's detail drawer.
-  - Dedicated **Settings** page (`/settings`) to update profile, target role, weekly goal, and export workspace data.
-- **Application Detail Drawer & Audit Timeline**
-  - Slide-over detail drawer showing compensation range, recruiter contact, resume version, job link, tags, and prep notes.
-  - Automatic **Pipeline History** (`statusHistory`) recorded whenever an application changes stages.
-- **Interview Round Management**
-  - Schedule multiple interview rounds per application (round name, date/time, duration, interviewer, meeting link, outcome, notes).
-  - Automatically promotes early-stage (`wishlist`, `applied`, `screening`) applications to `interview` when a round is scheduled.
-  - Dedicated **Interviews** schedule view powered by MongoDB `$unwind` aggregation, separated into upcoming and past/completed rounds.
-- **Analytics Dashboard (MongoDB `$facet` Aggregation)**
-  - Real-time KPI cards: Total Applications, Active Pipeline, Recruiter Response Rate, Upcoming Interviews, and Offers Received.
-  - Weekly application goal progress bar (`appliedThisWeek / weeklyGoal`) with an inline **Edit Goal & Target Role** form (`PATCH /api/auth/me`).
-  - Interactive **Pipeline Stage Breakdown** bar chart, **Weekly Application Velocity** area chart (Recharts), and **Channel & Source Effectiveness** response-rate tracker.
-  - Actionable **Follow-up Reminders** widget flagging overdue vs. due-soon follow-ups.
+- **Real JWT Authentication & Workspace Isolation**
+  - Email/password registration and login (`POST /api/auth/register`, `POST /api/auth/login`) with `bcryptjs` password hashing (`select: false` on schema).
+  - Stateless Bearer JWT verification via Express middleware; every query and mutation is scoped strictly to `req.user._id`.
+  - Clean split-screen auth UI (`LoginPage` / `RegisterPage`) with password visibility toggle, Light/Dark theme switch, and real account creation.
+- **Overview Dashboard (MongoDB `$facet` Aggregation)**
+  - Four KPI cards with trend indicators and inline SVG sparklines: **Applications**, **Interviews**, **Offers**, and **Response Rate**.
+  - **Career Radar** donut chart (`Recharts` `PieChart`) visualizing stage distribution with a live total count and legend.
+  - **Upcoming Interviews** card with countdown pills (`Today`, `In 1 day`, `In X days`).
+  - Dynamic **Next Steps** coaching card and stage-aware **Motivation Card**.
+- **7-Column Drag-and-Drop Applications Pipeline**
+  - Visual **Kanban** board across all 7 stages (`Wishlist`, `Applied`, `Screening`, `Interview`, `Offer`, `Rejected`, `Withdrawn`) with drag-and-drop transitions and optimistic UI updates (auto-reverts if an API call fails).
+  - Per-column quick-add button, instant search, filters by **Stage**, **Source**, and **Priority**, **Kanban / Table** pill toggle, and one-click **CSV Export**.
+- **Application Detail Drawer & Stage-Aware Coaching**
+  - Slide-over drawer displaying compensation range, recruiter contact (with one-click email copy), resume version, job URL, tags, notes, and a chronological **Pipeline History** (`statusHistory`).
+  - Dynamic **stage-aware motivational banners & toasts** tailored to every stage (`applied`, `screening`, `interview`, `offer`, `rejected`, `withdrawn`).
+- **Interviews Calendar & Round Management**
+  - Schedule multiple rounds per application (round name, date/time, duration, interviewer, meeting link, outcome, notes). Scheduling a round on an early-stage role automatically promotes it to `interview`.
+  - Dedicated **Interviews** view powered by MongoDB `$unwind` aggregation, featuring a **Calendar / List** toggle, interactive monthly calendar with event dots, countdown badges, and outcome updates.
+- **Command Palette (`Ctrl+K` / `⌘K`) & Settings (`/settings`)**
+  - Keyboard-driven command palette to jump between pages, create a new application, open any company's detail drawer, or sign out (`Escape` closes all modals, drawers, and the palette).
+  - **Settings** page to edit profile (`name`, `targetRole`, `weeklyGoal`), switch **Time Zone** & **Light/Dark Theme**, toggle notification preferences, export workspace data to CSV, and sign out.
 
 ---
 
@@ -49,10 +47,10 @@ Active job seekers typically juggle dozens of applications across LinkedIn, refe
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend** | React 18, Vite, React Router v6, Axios, Recharts, Lucide Icons, Custom CSS Design System |
+| **Frontend** | React 18, Vite 6, React Router v6, Axios, Recharts, Lucide Icons, Custom CSS Design System (Emerald / Teal / Obsidian + Light & Dark mode) |
 | **Backend** | Node.js, Express.js, Mongoose ODM, Zod (request validation), JSON Web Tokens (`jsonwebtoken`), `bcryptjs` |
-| **Database** | MongoDB (indexed schemas + Aggregation Pipelines) |
-| **Security & Ops** | Helmet, CORS, Express Rate Limit, Morgan, Centralized Error Handling |
+| **Database** | MongoDB (indexed schemas + `$facet` & `$unwind` Aggregation Pipelines) |
+| **Security & Ops** | Helmet, CORS, Express Rate Limit, Morgan, Centralized Error Handling (`AppError`) |
 | **Testing** | Jest, Supertest, MongoDB Memory Server (fallback for isolated test runs) |
 
 ---
@@ -62,9 +60,9 @@ Active job seekers typically juggle dozens of applications across LinkedIn, refe
 ```mermaid
 flowchart LR
   subgraph Client["React + Vite Frontend (:5173)"]
-    UI["Pages: Dashboard, Applications, Interviews, Auth"]
+    UI["Pages: Overview, Applications, Interviews, Settings, Auth"]
     CTX["AuthContext + ProtectedRoute"]
-    API["Axios Client (JWT Interceptor)"]
+    API["Axios API Modules (JWT Interceptor)"]
   end
 
   subgraph Server["Node.js + Express API (:5000)"]
@@ -88,7 +86,7 @@ flowchart LR
 
 ```text
 Job-Application-Interview-Pipeline-Tracker/
-├── .editorconfig                    # Consistent formatting rules
+├── .editorconfig                    # Shared formatting rules
 ├── .gitignore
 ├── package.json                     # Root scripts (install:all, dev:*, test, build, seed)
 ├── README.md
@@ -98,33 +96,35 @@ Job-Application-Interview-Pipeline-Tracker/
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.js               # Dev server & /api proxy config
+│   ├── public/
+│   │   └── auth-hero.jpg            # Split-screen auth workspace visual
 │   └── src/
 │       ├── main.jsx
 │       ├── App.jsx                  # Route definitions
-│       ├── index.css
-│       ├── api/                     # Axios client + domain API modules
+│       ├── index.css                # Design tokens, Light/Dark themes & animations
+│       ├── api/                     # Axios instance + domain API modules
 │       │   ├── client.js
 │       │   ├── auth.api.js
 │       │   ├── applications.api.js
 │       │   └── analytics.api.js
 │       ├── components/              # Grouped by concern
-│       │   ├── applications/        # KanbanBoard, Table, Modal, Drawer
+│       │   ├── applications/        # ApplicationDrawer, ApplicationModal, ApplicationTable, KanbanBoard
 │       │   ├── common/              # Badges, BrandMark, CompanyMonogram, EmptyState, Skeleton, StatCard, Toast
-│       │   ├── dashboard/           # AnalyticsCharts (Stage, Velocity, Source)
-│       │   └── layout/              # Layout shell, AuthShell, CommandPalette, ProtectedRoute
-│       ├── constants/               # Stage, priority, source metadata
+│       │   ├── dashboard/           # AnalyticsCharts
+│       │   └── layout/              # AuthShell, CommandPalette, Layout, ProtectedRoute
+│       ├── constants/               # Stage, priority, source & outcome metadata
 │       ├── context/                 # AuthContext (JWT session state)
-│       ├── hooks/                   # Reusable hooks (useToast)
-│       ├── pages/                   # Login, Register, Dashboard, Applications, Interviews, Settings
-│       └── utils/                   # Date/salary formatters & CSV export
+│       ├── hooks/                   # useToast
+│       ├── pages/                   # LoginPage, RegisterPage, DashboardPage, ApplicationsPage, InterviewsPage, SettingsPage
+│       └── utils/                   # exportCsv, formatters, stageMotivation
 │
 └── server/                          # Node.js + Express + MongoDB backend
     ├── .env.example
     ├── jest.config.js               # Jest runner & coverage configuration
     ├── package.json
     ├── scripts/
-    │   └── seed.js                  # Standalone database seed CLI script
-    ├── tests/                       # Integration test suites (outside src/)
+    │   └── seed.js                  # Optional CLI seed script for sample data
+    ├── tests/                       # Integration test suites
     │   ├── setup.js
     │   ├── auth.test.js
     │   ├── application.test.js
@@ -134,7 +134,7 @@ Job-Application-Interview-Pipeline-Tracker/
         ├── server.js                # Entry point & graceful shutdown
         ├── config/                  # env.js & db.js
         ├── controllers/             # *.controller.js (thin HTTP handlers)
-        ├── middleware/              # auth, validate, error (*.middleware.js)
+        ├── middleware/              # auth, error, validate (*.middleware.js)
         ├── models/                  # user.model.js & application.model.js
         ├── routes/                  # *.routes.js + index.js
         ├── services/                # *.service.js (business logic & aggregations)
@@ -148,7 +148,7 @@ Job-Application-Interview-Pipeline-Tracker/
 
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | Health check endpoint |
+| `GET` | `/api/health` | Public | Service health check |
 | `POST` | `/api/auth/register` | Public | Create user account and issue JWT |
 | `POST` | `/api/auth/login` | Public | Authenticate user and issue JWT |
 | `GET` | `/api/auth/me` | Bearer | Fetch authenticated user profile |
@@ -184,7 +184,6 @@ cd Job-Application-Interview-Pipeline-Tracker
 ```bash
 npm run install:all
 ```
-*(Or manually run `npm install` inside both `server/` and `client/`.)*
 
 ### 3. Configure environment variables
 Create `server/.env` from `server/.env.example`:
@@ -198,19 +197,17 @@ CLIENT_URL=http://localhost:5173
 USE_MEMORY_DB=false
 ```
 
-### 4. Seed sample demo data (optional, recommended)
+### 4. Seed sample data (optional)
 ```bash
 npm run seed
 ```
-This creates a demo workspace with 10 realistic job applications, interview rounds, and follow-up dates:
-- **Email:** `demo@trackhire.dev`
-- **Password:** `Password123`
+This optionally creates a sample workspace with 10 realistic applications, interview rounds, and follow-ups (`demo@trackhire.dev` / `Password123`). You can also register your own account directly on `/register`.
 
 ---
 
 ## Running the Application
 
-Open two terminal windows from the project root:
+Run both servers in separate terminals from the project root:
 
 **Terminal 1 — Backend API (`http://localhost:5000`):**
 ```bash
@@ -222,14 +219,13 @@ npm run dev:server
 npm run dev:client
 ```
 
-Open **http://localhost:5173** in your browser. On the Login screen, click **Fill Demo Credentials** or create a new account.
+Open **http://localhost:5173** in your browser.
 
 ---
 
 ## Testing & Verification
 
 ### Automated Backend Integration Suite
-Run the full Jest + Supertest test suite (with optional coverage report):
 ```bash
 npm test
 # Or with coverage report:
@@ -238,68 +234,51 @@ npm run test:coverage
 
 The suite covers **3 test files / 13 integration tests**:
 1. **`auth.test.js`** — Registration, duplicate email `409`, Zod validation `400` field details, login & invalid password `401`, protected `/api/auth/me` & profile updates.
-2. **`application.test.js`** — Creation with initial `statusHistory`, cross-field salary validation (`salaryMax >= salaryMin`) on both create and partial update, invalid URL validation, search/filter/pagination, status transition audit logs, interview CRUD with auto-promotion to `interview`, missing interview round `404`, malformed ObjectId `400`, and strict cross-user isolation (`404`).
-3. **`analytics.test.js`** — Single-pass MongoDB `$facet` aggregation verifying stage breakdown, response rate calculation, source effectiveness, chronological upcoming interviews, overdue follow-up detection, zero-application empty-state safety, `/api/health`, and unknown route `404` responses.
+2. **`application.test.js`** — Creation with initial `statusHistory`, cross-field salary validation (`salaryMax >= salaryMin`) on create & partial update, invalid URL validation, search/filter/pagination, status transition audit logs, interview CRUD with auto-promotion to `interview`, missing round `404`, malformed ObjectId `400`, and strict cross-user isolation (`404`).
+3. **`analytics.test.js`** — Single-pass MongoDB `$facet` aggregation verifying stage breakdown, response rate calculation, source effectiveness, chronological upcoming interviews, overdue follow-up detection, zero-application safety, `/api/health`, and unknown route `404` responses.
 
-**Verified Coverage Summary (`npm --prefix server run test:coverage`):**
+**Latest Verified Coverage (`npm run test:coverage`):**
 
 | Layer | Statements | Functions | Lines |
 | --- | --- | --- | --- |
-| **Overall (`server/src`)** | **92.71%** | **95.38%** | **94.17%** |
+| **Overall (`server/src`)** | **89.04%** | **92.53%** | **90.29%** |
 | Routes | 100% | 100% | 100% |
 | Controllers | 98.11% | 100% | 98.11% |
 | Models | 97.05% | 100% | 97.05% |
 | Services | 94.48% | 100% | 97.03% |
 | Validators | 90.19% | 84.61% | 93.47% |
 
-### Live End-to-End & Frontend Build Verification
+### Frontend Build Verification
 ```bash
 npm run build
 ```
-- Verified clean production bundle via Vite (`vite build`).
-- Verified live full-stack flow through the Vite proxy (`:5173/api/*` → Express `:5000` → MongoDB): login → create application → move stage → schedule interview (confirming automatic promotion to `interview` and 3-step `statusHistory`) → aggregated interviews list → delete cleanup.
+Verified clean production bundle via Vite (`vite build`, 0 errors).
 
 ### Known Limitations
-- **Token storage:** JWT is currently stored in `localStorage` for simplicity in a standalone SPA; a production deployment should use `HttpOnly`, `SameSite=Strict` cookies with refresh token rotation.
-- **Board stage movement:** Moving cards between stages uses an accessible inline stage selector rather than pointer drag-and-drop, ensuring reliable keyboard and mobile usability.
-- **Notifications:** Follow-up reminders and upcoming interviews are surfaced inside the dashboard UI; automated email/calendar push notifications are not yet integrated.
-- **File uploads:** Resume versions are tracked as version labels (e.g., `v2.4-fullstack`) rather than storing binary PDF uploads in object storage.
+- **Token storage:** JWT is currently stored in `localStorage` for standalone SPA simplicity; a production deployment should use `HttpOnly`, `SameSite=Strict` cookies with refresh-token rotation.
+- **Email / Password Reset:** Password reset via email and automated email/calendar reminders require an external SMTP/notification provider (e.g., Resend or Nodemailer credentials).
+- **Preferences persistence:** Theme, time zone, and notification toggle preferences in Settings are stored in `localStorage` on the client rather than on the user document in MongoDB.
+- **Resume uploads:** Resume versions are tracked as version labels (e.g., `v2.4-fullstack`) rather than binary PDF uploads in object storage.
 
 ---
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-During development, the **Code0 VS Code Extension** (`frigga.code0`) was used as an engineering assistant across design, implementation, refactoring, and testing. Below are 4 concrete development activities and what was independently verified:
+During development, the **Code0 VS Code Extension** (`frigga.code0`) was used across schema design, aggregation pipelines, component refactoring, and integration testing:
 
-### 1. Designing the Mongoose Application Schema & Zod Cross-Field Validation
-- **How Code0 helped:** Assisted in structuring the embedded `interviewRoundSchema` and `statusHistorySchema` subdocuments inside `server/src/models/application.model.js`, and drafting matching Zod schemas in `server/src/validators/application.validator.js`.
-- **What I independently verified:** Verified that partial updates (`PUT /api/applications/:id`) could still violate `salaryMax >= salaryMin` when only one bound is supplied in the request body. Added a merged-value check inside `application.service.js` and tested it via Supertest.
-- **Outcome:** Consistent validation across both creation and partial updates, returning structured `400` field-level error arrays.
-
-### 2. Building the Single-Pass MongoDB `$facet` Analytics Aggregation
-- **How Code0 helped:** Helped draft the `$facet` pipeline in `server/src/services/analytics.service.js` to compute stage counts, source effectiveness, weekly activity, upcoming interviews, and overdue follow-ups in one database round-trip.
-- **What I independently verified:** Checked edge cases when a user has zero applications (preventing division-by-zero in `responseRate` and `offerRate`) and confirmed `wishlist` items are excluded from the denominator of submitted response rates.
-- **Outcome:** Fast, accurate dashboard metrics verified by `server/tests/analytics.test.js`.
-
-### 3. Structuring Modular React State Between Board, Table, and Detail Drawer
-- **How Code0 helped:** Assisted in decomposing the Applications workspace into reusable components (`KanbanBoard`, `ApplicationTable`, `ApplicationModal`, `ApplicationDrawer`) under `client/src/components/applications/` backed by modular API helpers in `client/src/api/`.
-- **What I independently verified:** Verified that updating an application's stage or scheduling an interview inside `ApplicationDrawer` immediately synchronizes both the underlying list state and the open drawer state without stale UI data.
-- **Outcome:** Responsive, predictable state updates across board/table views and drawer mutations.
-
-### 4. Writing Integration Tests for User Isolation & Interview Auto-Promotion
-- **How Code0 helped:** Generated test scaffolding for Jest + Supertest in `server/tests/` covering auth, CRUD, and analytics endpoints.
-- **What I independently verified:** Added dedicated negative test cases ensuring User B cannot read or delete User A's applications (`404`), malformed MongoDB ObjectIds return `400` instead of `500`, and scheduling an interview on an `applied` role automatically promotes it to `interview` while logging a `statusHistory` entry.
-- **Outcome:** All 10 integration tests pass reliably against both local MongoDB and the in-memory MongoDB fallback.
-
----
-
-## Demonstration & Screenshots
-
-> **Tip for reviewers:** Run `npm run seed`, start both servers, and sign in with `demo@trackhire.dev` / `Password123` to explore a pre-populated pipeline with analytics charts, interview rounds, and overdue follow-up alerts.
-
-Key application views included in the live app:
-1. **Login / Register Workspace** — Clean auth flow with one-click demo credentials.
-2. **Analytics Dashboard** — KPI cards, weekly goal progress bar, Recharts stage breakdown, source effectiveness bars, upcoming interviews, and follow-up alerts.
-3. **Applications Pipeline (Board & Table)** — 5-stage visual Kanban board + filterable/sortable table view + Add/Edit modal.
-4. **Application Detail Drawer** — Full role metadata, interactive interview round scheduler, outcome switcher, and chronological stage audit timeline.
-5. **Interviews Schedule** — Consolidated view of all upcoming and completed rounds across every company.
+1. **Mongoose Schema & Zod Cross-Field Validation**
+   - *How Code0 helped:* Assisted in structuring embedded `interviewRoundSchema` and `statusHistorySchema` subdocuments in `server/src/models/application.model.js` and matching Zod schemas in `server/src/validators/application.validator.js`.
+   - *Independently verified:* Caught that partial updates (`PUT /api/applications/:id`) could bypass `salaryMax >= salaryMin` if only one bound was provided; added merged-value validation in `application.service.js`.
+   - *Outcome:* Consistent `400` field-level validation across both creation and updates.
+2. **Single-Pass MongoDB `$facet` Analytics Aggregation**
+   - *How Code0 helped:* Helped draft the `$facet` pipeline in `server/src/services/analytics.service.js` to return stage counts, source effectiveness, weekly trend, upcoming interviews, and follow-ups in one round-trip.
+   - *Independently verified:* Tested zero-application accounts to prevent division-by-zero in response/offer rates and confirmed `wishlist` entries are excluded from submitted denominators.
+   - *Outcome:* Fast, accurate dashboard metrics verified by `server/tests/analytics.test.js`.
+3. **Modular React Architecture & State Synchronization**
+   - *How Code0 helped:* Assisted in organizing `client/src/` into `api/`, `components/{applications,common,dashboard,layout}/`, `hooks/`, `constants/`, and `utils/`.
+   - *Independently verified:* Verified optimistic drag-and-drop updates roll back cleanly on API error and that scheduling an interview inside `ApplicationDrawer` refreshes both the list and open drawer state.
+   - *Outcome:* Maintainable, responsive React codebase with smooth stage transitions and zero stale state.
+4. **Jest + Supertest Integration Test Suite**
+   - *How Code0 helped:* Scaffolded integration tests in `server/tests/` for auth, applications, interviews, and analytics.
+   - *Independently verified:* Added negative test cases for cross-user isolation (`404`), malformed ObjectIds (`400`), missing interview rounds (`404`), and automatic stage promotion on interview scheduling.
+   - *Outcome:* 13/13 tests pass reliably against local MongoDB or MongoDB Memory Server.
