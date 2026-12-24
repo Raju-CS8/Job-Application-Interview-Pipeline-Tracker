@@ -6,6 +6,7 @@ import {
   Briefcase,
   CalendarClock,
   ExternalLink,
+  Pencil,
   Plus,
   TrendingUp,
 } from 'lucide-react';
@@ -22,11 +23,17 @@ import Toast from '../components/Toast';
 import { formatDate, formatDateTime } from '../constants/pipeline';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingGoal, setEditingGoal] = useState(false);
+  const [goalForm, setGoalForm] = useState({
+    weeklyGoal: user?.weeklyGoal || 10,
+    targetRole: user?.targetRole || '',
+  });
+  const [savingGoal, setSavingGoal] = useState(false);
   const [toast, setToast] = useState(null);
 
   const loadAnalytics = async () => {
@@ -50,6 +57,24 @@ export default function DashboardPage() {
     await applicationApi.create(payload);
     setToast({ message: 'Application added to pipeline' });
     loadAnalytics();
+  };
+
+  const handleSaveGoal = async (e) => {
+    e.preventDefault();
+    setSavingGoal(true);
+    try {
+      await updateProfile({
+        weeklyGoal: Number(goalForm.weeklyGoal) || 10,
+        targetRole: goalForm.targetRole.trim(),
+      });
+      setEditingGoal(false);
+      setToast({ message: 'Goal & target role updated' });
+      loadAnalytics();
+    } catch (err) {
+      setToast({ message: err.message, type: 'error' });
+    } finally {
+      setSavingGoal(false);
+    }
   };
 
   if (loading) {
@@ -133,6 +158,7 @@ export default function DashboardPage() {
             alignItems: 'center',
             marginBottom: 8,
             gap: 12,
+            flexWrap: 'wrap',
           }}
         >
           <div>
@@ -141,11 +167,77 @@ export default function DashboardPage() {
               {summary.appliedThisWeek || 0} of {summary.weeklyGoal || 10} applications submitted this week
             </span>
           </div>
-          <strong style={{ color: 'var(--primary)', fontSize: 14 }}>{goalPct}%</strong>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <strong style={{ color: 'var(--primary)', fontSize: 14 }}>{goalPct}%</strong>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setGoalForm({
+                  weeklyGoal: user?.weeklyGoal || summary.weeklyGoal || 10,
+                  targetRole: user?.targetRole || '',
+                });
+                setEditingGoal((v) => !v);
+              }}
+            >
+              <Pencil size={13} />
+              Edit Goal
+            </button>
+          </div>
         </div>
         <div className="progress-track">
           <div className="progress-fill" style={{ width: `${goalPct}%` }} />
         </div>
+
+        {editingGoal && (
+          <form
+            onSubmit={handleSaveGoal}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 10,
+              alignItems: 'flex-end',
+              marginTop: 14,
+              paddingTop: 14,
+              borderTop: '1px solid var(--border)',
+            }}
+          >
+            <div className="form-group" style={{ flex: 1, minWidth: 180 }}>
+              <label className="form-label">Target Role</label>
+              <input
+                className="input"
+                value={goalForm.targetRole}
+                onChange={(e) =>
+                  setGoalForm((g) => ({ ...g, targetRole: e.target.value }))
+                }
+                placeholder="e.g., Full-Stack MERN Engineer"
+              />
+            </div>
+            <div className="form-group" style={{ width: 140 }}>
+              <label className="form-label">Weekly Goal</label>
+              <input
+                type="number"
+                min={1}
+                max={100}
+                className="input"
+                value={goalForm.weeklyGoal}
+                onChange={(e) =>
+                  setGoalForm((g) => ({ ...g, weeklyGoal: e.target.value }))
+                }
+              />
+            </div>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={savingGoal}>
+              {savingGoal ? 'Saving...' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setEditingGoal(false)}
+            >
+              Cancel
+            </button>
+          </form>
+        )}
       </div>
 
       <div className="two-col-grid">

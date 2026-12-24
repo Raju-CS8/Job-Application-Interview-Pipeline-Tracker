@@ -182,4 +182,55 @@ describe('Applications & Interviews API (/api/applications)', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(afterDel.status).toBe(404);
   });
+
+  test('validates partial update salary bounds, invalid URLs, and missing interview rounds', async () => {
+    const token = await createAuthToken('edgecases@example.com');
+
+    const created = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        company: 'Vercel',
+        role: 'Full-Stack Engineer',
+        salaryMin: 2000000,
+        salaryMax: 2800000,
+        status: 'applied',
+      });
+    const appId = created.body.data.application._id;
+
+    // Partial update violating existing salaryMin
+    const badPartialSalary = await request(app)
+      .put(`/api/applications/${appId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ salaryMax: 1500000 });
+    expect(badPartialSalary.status).toBe(400);
+
+    // Invalid job URL
+    const badUrl = await request(app)
+      .put(`/api/applications/${appId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ jobUrl: 'not-a-url' });
+    expect(badUrl.status).toBe(400);
+
+    // Valid full update with status change appends statusHistory
+    const validUpdate = await request(app)
+      .put(`/api/applications/${appId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        status: 'screening',
+        statusNote: 'Recruiter call booked',
+        salaryMax: 3000000,
+        jobUrl: 'https://vercel.com/careers',
+      });
+    expect(validUpdate.status).toBe(200);
+    expect(validUpdate.body.data.application.status).toBe('screening');
+    expect(validUpdate.body.data.application.statusHistory).toHaveLength(2);
+
+    // Updating non-existent interview round returns 404
+    const missingRound = await request(app)
+      .patch(`/api/applications/${appId}/interviews/507f1f77bcf86cd799439011`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ outcome: 'passed' });
+    expect(missingRound.status).toBe(404);
+  });
 });

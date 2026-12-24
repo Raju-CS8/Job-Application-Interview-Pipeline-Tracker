@@ -86,4 +86,36 @@ describe('Analytics API (/api/analytics/overview)', () => {
     expect(followUps[0].company).toBe('Freshworks');
     expect(followUps[0].isOverdue).toBe(true);
   });
+
+  test('returns clean zeroed metrics for a brand-new user with no applications', async () => {
+    const reg = await request(app).post('/api/auth/register').send({
+      name: 'Empty User',
+      email: 'empty@example.com',
+      password: 'Password123',
+      weeklyGoal: 5,
+    });
+
+    const res = await request(app)
+      .get('/api/analytics/overview')
+      .set('Authorization', `Bearer ${reg.body.data.token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.summary.totalApplications).toBe(0);
+    expect(res.body.data.summary.responseRate).toBe(0);
+    expect(res.body.data.summary.offerRate).toBe(0);
+    expect(res.body.data.summary.weeklyGoal).toBe(5);
+    expect(res.body.data.stageBreakdown).toHaveLength(7);
+    expect(res.body.data.upcomingInterviews).toEqual([]);
+    expect(res.body.data.followUps).toEqual([]);
+  });
+
+  test('returns health status and 404 JSON for unknown routes', async () => {
+    const health = await request(app).get('/api/health');
+    expect(health.status).toBe(200);
+    expect(health.body.status).toBe('ok');
+
+    const notFound = await request(app).get('/api/nonexistent-endpoint');
+    expect(notFound.status).toBe(404);
+    expect(notFound.body.success).toBe(false);
+  });
 });

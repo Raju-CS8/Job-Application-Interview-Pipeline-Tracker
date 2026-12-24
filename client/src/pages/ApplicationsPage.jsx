@@ -240,6 +240,24 @@ export default function ApplicationsPage() {
           <option value="salaryMax">Highest Salary</option>
           <option value="company">Company Name</option>
         </select>
+
+        {(filters.search || filters.status || filters.priority || filters.source) && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() =>
+              setFilters({
+                search: '',
+                status: '',
+                priority: '',
+                source: '',
+                sortBy: 'updatedAt',
+              })
+            }
+          >
+            Reset
+          </button>
+        )}
       </div>
 
       {error && <div className="alert-error">{error}</div>}

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Calendar,
   ExternalLink,
-  MapPin,
   Pencil,
   Plus,
   Trash2,
