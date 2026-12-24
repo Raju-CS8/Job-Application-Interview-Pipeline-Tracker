@@ -381,8 +381,8 @@ $RC=function(a,b){if(b=document.getElementById(b))(a=document.getElementById(a))
     Press space again to drop the item in its new position, or press escape to cancel.
   
 
-Your file storage is full. Free up space or upgrade to upload more files.
-Manage storageUpgrade to Plus
+You're using the free version of ChatGPT. Upgrade for advanced models, better memory, and higher-quality image creation.
+Try Plus free
 
 
 Think
