@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import {
   Briefcase,
   CalendarClock,
+  ChevronRight,
   LayoutDashboard,
   LogOut,
   Search,
@@ -11,6 +12,12 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import BrandMark from '../common/BrandMark';
 import CommandPalette from './CommandPalette';
+
+const WORKSPACE_NAV = [
+  { to: '/', end: true, label: 'Overview', icon: LayoutDashboard },
+  { to: '/applications', label: 'Applications', icon: Briefcase },
+  { to: '/interviews', label: 'Interviews', icon: CalendarClock },
+];
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -38,7 +45,7 @@ export default function Layout() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <BrandMark size={26} />
+          <BrandMark size={28} />
           <div>
             <div className="brand-title">TrackHire</div>
             <div className="brand-sub">Pipeline workspace</div>
@@ -59,28 +66,20 @@ export default function Layout() {
 
         <nav className="nav-links" aria-label="Primary">
           <div className="nav-section-label">Workspace</div>
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-          >
-            <LayoutDashboard size={16} strokeWidth={1.85} />
-            <span>Overview</span>
-          </NavLink>
-          <NavLink
-            to="/applications"
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-          >
-            <Briefcase size={16} strokeWidth={1.85} />
-            <span>Applications</span>
-          </NavLink>
-          <NavLink
-            to="/interviews"
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-          >
-            <CalendarClock size={16} strokeWidth={1.85} />
-            <span>Interviews</span>
-          </NavLink>
+          {WORKSPACE_NAV.map(({ to, end, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            >
+              <span className="nav-item-left">
+                <Icon size={16} strokeWidth={1.9} />
+                <span>{label}</span>
+              </span>
+              <ChevronRight size={14} className="nav-item-arrow" />
+            </NavLink>
+          ))}
 
           <div className="nav-section-label" style={{ marginTop: 14 }}>
             Account
@@ -89,8 +88,11 @@ export default function Layout() {
             to="/settings"
             className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
           >
-            <Settings size={16} strokeWidth={1.85} />
-            <span>Settings</span>
+            <span className="nav-item-left">
+              <Settings size={16} strokeWidth={1.9} />
+              <span>Settings</span>
+            </span>
+            <ChevronRight size={14} className="nav-item-arrow" />
           </NavLink>
         </nav>
 
