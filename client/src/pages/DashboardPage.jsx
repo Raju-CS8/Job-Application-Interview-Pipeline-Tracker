@@ -16,9 +16,12 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import StatCard from '../components/common/StatCard';
 import { StageBadge } from '../components/common/Badges';
+import CompanyMonogram from '../components/common/CompanyMonogram';
+import { DashboardSkeleton } from '../components/common/Skeleton';
 import {
   PipelineStageChart,
   SourceEffectivenessCard,
+  WeeklyVelocityChart,
 } from '../components/dashboard/AnalyticsCharts';
 import ApplicationModal from '../components/applications/ApplicationModal';
 import Toast from '../components/common/Toast';
@@ -80,9 +83,7 @@ export default function DashboardPage() {
   };
 
   if (loading) {
-    return (
-      <div className="card empty-state">Loading pipeline analytics...</div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (error) {
@@ -237,11 +238,13 @@ export default function DashboardPage() {
         <SourceEffectivenessCard sourceEffectiveness={data?.sourceEffectiveness} />
       </div>
 
+      <WeeklyVelocityChart weeklyTrend={data?.weeklyTrend} />
+
       <div className="equal-grid">
         {/* Upcoming Interviews */}
         <div className="card">
           <div className="card-header">
-            <h3 className="card-title">Upcoming Interviews</h3>
+            <h3 className="card-title">Upcoming interviews</h3>
             <Link
               to="/interviews"
               style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}
@@ -253,16 +256,19 @@ export default function DashboardPage() {
             <div className="list-stack">
               {data.upcomingInterviews.map((iv) => (
                 <div key={iv._id} className="list-row">
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 13.5 }}>
-                      {iv.company} — {iv.roundName}
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                      {iv.role}
-                      {iv.interviewer ? ` · ${iv.interviewer}` : ''}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3 }}>
-                      {formatDateTime(iv.scheduledAt)} ({iv.durationMinutes} min)
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                    <CompanyMonogram name={iv.company} size={28} />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: 13.5 }}>
+                        {iv.company} — {iv.roundName}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                        {iv.role}
+                        {iv.interviewer ? ` · ${iv.interviewer}` : ''}
+                      </div>
+                      <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3 }}>
+                        {formatDateTime(iv.scheduledAt)} ({iv.durationMinutes} min)
+                      </div>
                     </div>
                   </div>
                   {iv.meetingLink && (
@@ -288,7 +294,7 @@ export default function DashboardPage() {
         {/* Follow-up Reminders */}
         <div className="card">
           <div className="card-header">
-            <h3 className="card-title">Follow-up Reminders (Next 7 Days)</h3>
+            <h3 className="card-title">Follow-up reminders</h3>
             <Link
               to="/applications"
               style={{ fontSize: 12.5, color: 'var(--text-secondary)', fontWeight: 500 }}
@@ -300,13 +306,16 @@ export default function DashboardPage() {
             <div className="list-stack">
               {data.followUps.map((item) => (
                 <div key={item._id} className="list-row">
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <strong style={{ fontSize: 13.5 }}>{item.company}</strong>
-                      <StageBadge status={item.status} />
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                      {item.role}
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                    <CompanyMonogram name={item.company} size={28} />
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <strong style={{ fontSize: 13.5 }}>{item.company}</strong>
+                        <StageBadge status={item.status} />
+                      </div>
+                      <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                        {item.role}
+                      </div>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
@@ -323,7 +332,7 @@ export default function DashboardPage() {
                       {item.isOverdue && <AlertTriangle size={12} />}
                       {item.isOverdue ? 'Overdue' : 'Due'}
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
                       {formatDate(item.followUpDate)}
                     </div>
                   </div>
@@ -332,7 +341,7 @@ export default function DashboardPage() {
             </div>
           ) : (
             <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-              You&apos;re all caught up! No overdue or upcoming follow-ups this week.
+              All caught up — no overdue or upcoming follow-ups this week.
             </p>
           )}
         </div>

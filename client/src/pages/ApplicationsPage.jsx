@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Columns3, Plus, Search, Table2 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Columns3, Download, Plus, Search, Table2 } from 'lucide-react';
 import { applicationApi } from '../api/applications.api';
 import { PRIORITIES, SOURCES, STAGES } from '../constants/pipeline';
 import { useToast } from '../hooks/useToast';
+import { exportApplicationsToCsv } from '../utils/exportCsv';
 import KanbanBoard from '../components/applications/KanbanBoard';
 import ApplicationTable from '../components/applications/ApplicationTable';
 import ApplicationModal from '../components/applications/ApplicationModal';
 import ApplicationDrawer from '../components/applications/ApplicationDrawer';
 import Toast from '../components/common/Toast';
+import { BoardSkeleton } from '../components/common/Skeleton';
 
 export default function ApplicationsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,6 +27,7 @@ export default function ApplicationsPage() {
   });
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalDefaultStatus, setModalDefaultStatus] = useState('applied');
   const [editingApp, setEditingApp] = useState(null);
   const [selectedApp, setSelectedApp] = useState(null);
   const { toast, showToast, clearToast } = useToast();
@@ -42,11 +47,20 @@ export default function ApplicationsPage() {
       if (filters.source) params.source = filters.source;
 
       const data = await applicationApi.list(params);
-      setApplications(data.items || []);
+      const items = data.items || [];
+      setApplications(items);
 
       if (selectedApp) {
-        const refreshed = (data.items || []).find((a) => a._id === selectedApp._id);
+        const refreshed = items.find((a) => a._id === selectedApp._id);
         if (refreshed) setSelectedApp(refreshed);
+      }
+
+      const openId = searchParams.get('open');
+      if (openId) {
+        const target = items.find((a) => a._id === openId);
+        if (target) setSelectedApp(target);
+        searchParams.delete('open');
+        setSearchParams(searchParams, { replace: true });
       }
     } catch (err) {
       setError(err.message);
@@ -56,7 +70,17 @@ export default function ApplicationsPage() {
   };
 
   useEffect(() => {
-    const timer = setTimeout(fetchApplications, 200);
+    if (searchParams.get('new') === '1') {
+      setEditingApp(null);
+      setModalDefaultStatus('applied');
+      setModalOpen(true);
+      searchParams.delete('new');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const timer = setTimeout(fetchApplications, 180);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
@@ -76,7 +100,18 @@ export default function ApplicationsPage() {
     }
   };
 
+  // Optimistic stage update for instantaneous drag-and-drop feel
   const handleMoveStage = async (appId, nextStatus) => {
+    const previousApps = applications;
+    const previousSelected = selectedApp;
+
+    setApplications((prev) =>
+      prev.map((a) => (a._id === appId ? { ...a, status: nextStatus } : a))
+    );
+    if (selectedApp?._id === appId) {
+      setSelectedApp((prev) => (prev ? { ...prev, status: nextStatus } : prev));
+    }
+
     try {
       const updated = await applicationApi.updateStatus(appId, { status: nextStatus });
       setApplications((prev) =>
@@ -85,6 +120,8 @@ export default function ApplicationsPage() {
       if (selectedApp?._id === updated._id) setSelectedApp(updated);
       showToast(`Moved to ${nextStatus}`);
     } catch (err) {
+      setApplications(previousApps);
+      setSelectedApp(previousSelected);
       showToast(err.message, 'error');
     }
   };
@@ -133,24 +170,31 @@ export default function ApplicationsPage() {
     }
   };
 
+  const openCreateModal = (stage = 'applied') => {
+    setEditingApp(null);
+    setModalDefaultStatus(stage);
+    setModalOpen(true);
+  };
+
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Applications Pipeline</h1>
+          <h1 className="page-title">Applications</h1>
           <p className="page-subtitle">
-            {applications.length} tracked role{applications.length === 1 ? '' : 's'} — click any card to view interview rounds & history
+            <span className="mono">{applications.length}</span> tracked role
+            {applications.length === 1 ? '' : 's'} — drag cards between stages or click to inspect
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <div className="view-toggle">
             <button
               type="button"
               className={viewMode === 'board' ? 'active' : ''}
               onClick={() => setViewMode('board')}
             >
-              <Columns3 size={15} />
+              <Columns3 size={14} />
               Board
             </button>
             <button
@@ -158,21 +202,31 @@ export default function ApplicationsPage() {
               className={viewMode === 'table' ? 'active' : ''}
               onClick={() => setViewMode('table')}
             >
-              <Table2 size={15} />
+              <Table2 size={14} />
               Table
             </button>
           </div>
 
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-secondary"
+            disabled={!applications.length}
             onClick={() => {
-              setEditingApp(null);
-              setModalOpen(true);
+              exportApplicationsToCsv(applications);
+              showToast(`Exported ${applications.length} rows to CSV`);
             }}
           >
-            <Plus size={16} />
-            Add Application
+            <Download size={14} />
+            Export
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => openCreateModal('applied')}
+          >
+            <Plus size={15} />
+            Add application
           </button>
         </div>
       </div>
@@ -180,7 +234,7 @@ export default function ApplicationsPage() {
       {/* Filters Toolbar */}
       <div className="toolbar">
         <div className="search-box">
-          <Search size={16} />
+          <Search size={15} />
           <input
             type="text"
             placeholder="Search company, role, tags, resume..."
@@ -194,7 +248,7 @@ export default function ApplicationsPage() {
           value={filters.status}
           onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
         >
-          <option value="">All Stages</option>
+          <option value="">All stages</option>
           {STAGES.map((s) => (
             <option key={s.id} value={s.id}>
               {s.label}
@@ -207,7 +261,7 @@ export default function ApplicationsPage() {
           value={filters.priority}
           onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value }))}
         >
-          <option value="">All Priorities</option>
+          <option value="">All priorities</option>
           {PRIORITIES.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
@@ -220,7 +274,7 @@ export default function ApplicationsPage() {
           value={filters.source}
           onChange={(e) => setFilters((f) => ({ ...f, source: e.target.value }))}
         >
-          <option value="">All Sources</option>
+          <option value="">All sources</option>
           {SOURCES.map((src) => (
             <option key={src} value={src}>
               {src}
@@ -233,11 +287,11 @@ export default function ApplicationsPage() {
           value={filters.sortBy}
           onChange={(e) => setFilters((f) => ({ ...f, sortBy: e.target.value }))}
         >
-          <option value="updatedAt">Recently Updated</option>
-          <option value="appliedDate">Applied Date</option>
-          <option value="followUpDate">Follow-up Date</option>
-          <option value="salaryMax">Highest Salary</option>
-          <option value="company">Company Name</option>
+          <option value="updatedAt">Recently updated</option>
+          <option value="appliedDate">Applied date</option>
+          <option value="followUpDate">Follow-up date</option>
+          <option value="salaryMax">Highest salary</option>
+          <option value="company">Company name</option>
         </select>
 
         {(filters.search || filters.status || filters.priority || filters.source) && (
@@ -262,12 +316,13 @@ export default function ApplicationsPage() {
       {error && <div className="alert-error">{error}</div>}
 
       {loading ? (
-        <div className="card empty-state">Loading applications...</div>
+        <BoardSkeleton />
       ) : viewMode === 'board' ? (
         <KanbanBoard
           applications={applications}
           onSelect={setSelectedApp}
           onMoveStage={handleMoveStage}
+          onQuickAdd={openCreateModal}
         />
       ) : (
         <ApplicationTable
@@ -285,6 +340,7 @@ export default function ApplicationsPage() {
       <ApplicationModal
         open={modalOpen}
         initialData={editingApp}
+        defaultStatus={modalDefaultStatus}
         onClose={() => {
           setModalOpen(false);
           setEditingApp(null);

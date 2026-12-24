@@ -5,6 +5,7 @@ import { INTERVIEW_OUTCOMES } from '../constants/pipeline';
 import { formatDateTime } from '../utils/formatters';
 import { useToast } from '../hooks/useToast';
 import { OutcomeBadge, StageBadge } from '../components/common/Badges';
+import CompanyMonogram from '../components/common/CompanyMonogram';
 import Toast from '../components/common/Toast';
 
 export default function InterviewsPage() {
@@ -57,43 +58,46 @@ export default function InterviewsPage() {
 
   const renderInterviewCard = (item) => (
     <div key={item._id} className="list-row" style={{ background: '#fff' }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-          <strong style={{ fontSize: 15 }}>{item.company}</strong>
-          <span style={{ color: 'var(--text-muted)' }}>·</span>
-          <span style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{item.roundName}</span>
-          <OutcomeBadge outcome={item.outcome} />
-          <StageBadge status={item.applicationStatus} />
-        </div>
-        <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>
-          {item.role}
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 14,
-            fontSize: 12.5,
-            color: 'var(--text-muted)',
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <Calendar size={13} /> {formatDateTime(item.scheduledAt)}
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <Clock size={13} /> {item.durationMinutes} mins
-          </span>
-          {item.interviewer && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <User size={13} /> {item.interviewer}
+      <div style={{ display: 'flex', gap: 12, flex: 1 }}>
+        <CompanyMonogram name={item.company} size={32} />
+        <div style={{ flex: 1 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <strong style={{ fontSize: 14.5 }}>{item.company}</strong>
+            <span style={{ color: 'var(--text-muted)' }}>·</span>
+            <span style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{item.roundName}</span>
+            <OutcomeBadge outcome={item.outcome} />
+            <StageBadge status={item.applicationStatus} />
+          </div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>
+            {item.role}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 14,
+              fontSize: 12,
+              color: 'var(--text-muted)',
+            }}
+          >
+            <span className="mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Calendar size={13} /> {formatDateTime(item.scheduledAt)}
             </span>
+            <span className="mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Clock size={13} /> {item.durationMinutes} min
+            </span>
+            {item.interviewer && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <User size={13} /> {item.interviewer}
+              </span>
+            )}
+          </div>
+          {item.notes && (
+            <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 8 }}>
+              {item.notes}
+            </p>
           )}
         </div>
-        {item.notes && (
-          <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 8 }}>
-            {item.notes}
-          </p>
-        )}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>

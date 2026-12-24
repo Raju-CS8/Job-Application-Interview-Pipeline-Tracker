@@ -30,10 +30,25 @@ const DEFAULT_FORM = {
   notes: '',
 };
 
-export default function ApplicationModal({ open, initialData, onClose, onSave }) {
+export default function ApplicationModal({
+  open,
+  initialData,
+  defaultStatus = 'applied',
+  onClose,
+  onSave,
+}) {
   const [form, setForm] = useState(DEFAULT_FORM);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,10 +77,11 @@ export default function ApplicationModal({ open, initialData, onClose, onSave })
     } else {
       setForm({
         ...DEFAULT_FORM,
+        status: defaultStatus || 'applied',
         appliedDate: new Date().toISOString().slice(0, 10),
       });
     }
-  }, [open, initialData]);
+  }, [open, initialData, defaultStatus]);
 
   if (!open) return null;
 

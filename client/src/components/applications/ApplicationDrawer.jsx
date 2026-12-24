@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Calendar,
+  Check,
+  Copy,
   ExternalLink,
   Pencil,
   Plus,
@@ -11,6 +13,7 @@ import {
 import { INTERVIEW_OUTCOMES, STAGES } from '../../constants/pipeline';
 import { formatDate, formatDateTime, formatSalary } from '../../utils/formatters';
 import { OutcomeBadge, PriorityBadge, StageBadge } from '../common/Badges';
+import CompanyMonogram from '../common/CompanyMonogram';
 
 const EMPTY_ROUND = {
   roundName: '',
@@ -35,8 +38,24 @@ export default function ApplicationDrawer({
   const [roundForm, setRoundForm] = useState(EMPTY_ROUND);
   const [roundError, setRoundError] = useState('');
   const [submittingRound, setSubmittingRound] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
+
+  useEffect(() => {
+    if (!application) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [application, onClose]);
 
   if (!application) return null;
+
+  const copyText = (text, key) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1600);
+  };
 
   const handleAddRound = async (e) => {
     e.preventDefault();
@@ -60,12 +79,17 @@ export default function ApplicationDrawer({
     <div className="drawer-backdrop" onClick={onClose}>
       <div className="drawer" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700 }}>{application.company}</h2>
-              <PriorityBadge priority={application.priority} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <CompanyMonogram name={application.company} size={36} />
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <h2 style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em' }}>
+                  {application.company}
+                </h2>
+                <PriorityBadge priority={application.priority} />
+              </div>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{application.role}</p>
             </div>
-            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>{application.role}</p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <button
@@ -177,6 +201,17 @@ export default function ApplicationDrawer({
                   <UserCheck size={14} />
                   {application.contactName}
                   {application.contactEmail ? ` (${application.contactEmail})` : ''}
+                  {application.contactEmail && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-icon"
+                      style={{ padding: 3 }}
+                      title="Copy email"
+                      onClick={() => copyText(application.contactEmail, 'contact')}
+                    >
+                      {copiedKey === 'contact' ? <Check size={12} /> : <Copy size={12} />}
+                    </button>
+                  )}
                 </span>
               )}
               {application.jobUrl && (

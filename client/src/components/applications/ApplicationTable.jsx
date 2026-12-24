@@ -2,6 +2,7 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { STAGES } from '../../constants/pipeline';
 import { formatDate, formatSalary } from '../../utils/formatters';
 import { PriorityBadge } from '../common/Badges';
+import CompanyMonogram from '../common/CompanyMonogram';
 
 export default function ApplicationTable({
   applications,
@@ -28,11 +29,11 @@ export default function ApplicationTable({
       <table>
         <thead>
           <tr>
-            <th>Company & Role</th>
+            <th>Company &amp; Role</th>
             <th>Stage</th>
             <th>Priority</th>
             <th>Compensation</th>
-            <th>Source & Resume</th>
+            <th>Source &amp; Resume</th>
             <th>Applied</th>
             <th>Follow-up</th>
             <th>Rounds</th>
@@ -43,15 +44,20 @@ export default function ApplicationTable({
           {applications.map((app) => (
             <tr key={app._id}>
               <td style={{ cursor: 'pointer' }} onClick={() => onSelect(app)}>
-                <div style={{ fontWeight: 600 }}>{app.company}</div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                  {app.role}
-                </div>
-                {app.location && (
-                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-                    {app.location} · {app.workMode}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <CompanyMonogram name={app.company} size={30} />
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{app.company}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                      {app.role}
+                    </div>
+                    {app.location && (
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                        {app.location} · {app.workMode}
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </td>
               <td>
                 <select
@@ -70,22 +76,22 @@ export default function ApplicationTable({
               <td>
                 <PriorityBadge priority={app.priority} />
               </td>
-              <td style={{ whiteSpace: 'nowrap' }}>
+              <td className="mono" style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>
                 {formatSalary(app.salaryMin, app.salaryMax, app.currency)}
               </td>
               <td>
                 <div style={{ fontSize: 13 }}>{app.source}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                   {app.resumeVersion || '—'}
                 </div>
               </td>
-              <td style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>
+              <td className="mono" style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
                 {formatDate(app.appliedDate)}
               </td>
-              <td style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>
+              <td className="mono" style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
                 {formatDate(app.followUpDate)}
               </td>
-              <td>{app.interviews?.length || 0}</td>
+              <td className="mono">{app.interviews?.length || 0}</td>
               <td>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 4 }}>
                   <button
