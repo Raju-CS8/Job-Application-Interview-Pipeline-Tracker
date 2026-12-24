@@ -22,10 +22,14 @@ Active job seekers typically juggle dozens of applications across LinkedIn, refe
 - **JWT Authentication & Workspace Isolation**
   - User registration, login, and profile settings (`targetRole`, `weeklyGoal`) with `bcryptjs` password hashing and stateless JWT Bearer authentication.
   - Strict per-user data isolation enforced on every query and mutation.
-- **Dual Pipeline Views (Kanban Board + Filterable Table)**
-  - Switch seamlessly between a visual **Pipeline Board** and a dense **Table View**.
+- **Dual Pipeline Views (Drag-and-Drop Kanban Board + Filterable Table)**
+  - Switch seamlessly between a visual **Pipeline Board** (with drag-and-drop stage transitions and optimistic UI updates) and a dense **Table View**.
   - Instant search across company, role, location, tags, resume version, and notes.
   - Multi-filter by stage, priority, source, and dynamic sorting (`updatedAt`, `appliedDate`, `followUpDate`, `salaryMax`, `company`).
+  - One-click **CSV Export** of tracked applications.
+- **Command Palette (`Ctrl+K` / `⌘K`) & Account Settings**
+  - Global keyboard command palette to jump between views, create an application, or open any company's detail drawer.
+  - Dedicated **Settings** page (`/settings`) to update profile, target role, weekly goal, and export workspace data.
 - **Application Detail Drawer & Audit Timeline**
   - Slide-over detail drawer showing compensation range, recruiter contact, resume version, job link, tags, and prep notes.
   - Automatic **Pipeline History** (`statusHistory`) recorded whenever an application changes stages.
@@ -36,7 +40,7 @@ Active job seekers typically juggle dozens of applications across LinkedIn, refe
 - **Analytics Dashboard (MongoDB `$facet` Aggregation)**
   - Real-time KPI cards: Total Applications, Active Pipeline, Recruiter Response Rate, Upcoming Interviews, and Offers Received.
   - Weekly application goal progress bar (`appliedThisWeek / weeklyGoal`) with an inline **Edit Goal & Target Role** form (`PATCH /api/auth/me`).
-  - Interactive **Pipeline Stage Breakdown** bar chart (Recharts) and **Channel & Source Effectiveness** response-rate tracker.
+  - Interactive **Pipeline Stage Breakdown** bar chart, **Weekly Application Velocity** area chart (Recharts), and **Channel & Source Effectiveness** response-rate tracker.
   - Actionable **Follow-up Reminders** widget flagging overdue vs. due-soon follow-ups.
 
 ---
@@ -105,14 +109,14 @@ Job-Application-Interview-Pipeline-Tracker/
 │       │   └── analytics.api.js
 │       ├── components/              # Grouped by concern
 │       │   ├── applications/        # KanbanBoard, Table, Modal, Drawer
-│       │   ├── common/              # Badges, StatCard, Toast
-│       │   ├── dashboard/           # AnalyticsCharts
-│       │   └── layout/              # Layout shell, ProtectedRoute
+│       │   ├── common/              # Badges, BrandMark, CompanyMonogram, EmptyState, Skeleton, StatCard, Toast
+│       │   ├── dashboard/           # AnalyticsCharts (Stage, Velocity, Source)
+│       │   └── layout/              # Layout shell, AuthShell, CommandPalette, ProtectedRoute
 │       ├── constants/               # Stage, priority, source metadata
 │       ├── context/                 # AuthContext (JWT session state)
 │       ├── hooks/                   # Reusable hooks (useToast)
-│       ├── pages/                   # Login, Register, Dashboard, Applications, Interviews
-│       └── utils/                   # Date & salary formatters
+│       ├── pages/                   # Login, Register, Dashboard, Applications, Interviews, Settings
+│       └── utils/                   # Date/salary formatters & CSV export
 │
 └── server/                          # Node.js + Express + MongoDB backend
     ├── .env.example
