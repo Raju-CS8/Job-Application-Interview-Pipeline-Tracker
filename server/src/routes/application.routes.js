@@ -1,7 +1,7 @@
 const express = require('express');
 const applicationController = require('../controllers/application.controller');
-const validate = require('../middleware/validate');
-const { protect } = require('../middleware/auth');
+const validate = require('../middleware/validate.middleware');
+const { protect } = require('../middleware/auth.middleware');
 const {
   createApplicationSchema,
   updateApplicationSchema,

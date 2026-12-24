@@ -6,7 +6,7 @@ import {
   LogOut,
   Target,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Layout() {
   const { user, logout } = useAuth();

@@ -1,5 +1,5 @@
 const request = require('supertest');
-const app = require('../app');
+const app = require('../src/app');
 
 describe('Analytics API (/api/analytics/overview)', () => {
   test('aggregates stage breakdown, response rate, source stats, interviews, and follow-ups', async () => {

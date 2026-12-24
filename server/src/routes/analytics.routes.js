@@ -1,6 +1,6 @@
 const express = require('express');
 const analyticsController = require('../controllers/analytics.controller');
-const { protect } = require('../middleware/auth');
+const { protect } = require('../middleware/auth.middleware');
 
 const router = express.Router();
 

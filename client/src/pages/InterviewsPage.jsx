@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Clock, ExternalLink, User } from 'lucide-react';
-import { applicationApi } from '../services/api';
-import { INTERVIEW_OUTCOMES, formatDateTime } from '../constants/pipeline';
-import { OutcomeBadge, StageBadge } from '../components/StageBadge';
-import Toast from '../components/Toast';
+import { applicationApi } from '../api/applications.api';
+import { INTERVIEW_OUTCOMES } from '../constants/pipeline';
+import { formatDateTime } from '../utils/formatters';
+import { useToast } from '../hooks/useToast';
+import { OutcomeBadge, StageBadge } from '../components/common/Badges';
+import Toast from '../components/common/Toast';
 
 export default function InterviewsPage() {
   const [interviews, setInterviews] = useState([]);
   const [outcomeFilter, setOutcomeFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [toast, setToast] = useState(null);
+  const { toast, showToast, clearToast } = useToast();
 
   const loadInterviews = async () => {
     setLoading(true);
@@ -39,9 +41,9 @@ export default function InterviewsPage() {
       setInterviews((prev) =>
         prev.map((iv) => (iv._id === item._id ? { ...iv, outcome: nextOutcome } : iv))
       );
-      setToast({ message: 'Interview status updated' });
+      showToast('Interview status updated');
     } catch (err) {
-      setToast({ message: err.message, type: 'error' });
+      showToast(err.message, 'error');
     }
   };
 
@@ -189,7 +191,7 @@ export default function InterviewsPage() {
         </div>
       )}
 
-      <Toast toast={toast} onClose={() => setToast(null)} />
+      <Toast toast={toast} onClose={clearToast} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { Application } = require('../models/Application');
+const { Application } = require('../models/application.model');
 const AppError = require('../utils/AppError');
 
 function escapeRegex(str) {

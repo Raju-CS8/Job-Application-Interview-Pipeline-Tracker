@@ -1,4 +1,4 @@
-import { getOutcomeMeta, getPriorityMeta, getStageMeta } from '../constants/pipeline';
+import { getOutcomeMeta, getPriorityMeta, getStageMeta } from '../../constants/pipeline';
 
 export function StageBadge({ status }) {
   const meta = getStageMeta(status);

@@ -8,14 +8,9 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import {
-  INTERVIEW_OUTCOMES,
-  STAGES,
-  formatDate,
-  formatDateTime,
-  formatSalary,
-} from '../constants/pipeline';
-import { OutcomeBadge, PriorityBadge, StageBadge } from './StageBadge';
+import { INTERVIEW_OUTCOMES, STAGES } from '../../constants/pipeline';
+import { formatDate, formatDateTime, formatSalary } from '../../utils/formatters';
+import { OutcomeBadge, PriorityBadge, StageBadge } from '../common/Badges';
 
 const EMPTY_ROUND = {
   roundName: '',

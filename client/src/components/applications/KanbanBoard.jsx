@@ -1,12 +1,7 @@
 import { Calendar, MapPin } from 'lucide-react';
-import {
-  BOARD_STAGES,
-  STAGES,
-  formatDate,
-  formatSalary,
-  getStageMeta,
-} from '../constants/pipeline';
-import { PriorityBadge } from './StageBadge';
+import { BOARD_STAGES, STAGES, getStageMeta } from '../../constants/pipeline';
+import { formatDate, formatSalary } from '../../utils/formatters';
+import { PriorityBadge } from '../common/Badges';
 
 export default function KanbanBoard({ applications, onSelect, onMoveStage }) {
   const closedApps = applications.filter((a) =>

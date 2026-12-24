@@ -83,32 +83,59 @@ flowchart LR
 ### Project Structure
 
 ```text
-Figga/
-├── package.json                     # Root convenience scripts
-├── server/
-│   ├── jest.config.js               # Jest test runner configuration
-│   ├── .env.example                 # Backend environment template
+Job-Application-Interview-Pipeline-Tracker/
+├── .editorconfig                    # Consistent formatting rules
+├── .gitignore
+├── package.json                     # Root scripts (install:all, dev:*, test, build, seed)
+├── README.md
+│
+├── client/                          # React + Vite frontend
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js               # Dev server & /api proxy config
 │   └── src/
-│       ├── index.js                 # Server bootstrap & graceful shutdown
-│       ├── app.js                   # Express middleware & route mounting
-│       ├── config/                  # Environment loader & MongoDB connector
-│       ├── models/                  # User & Application Mongoose schemas + indexes
-│       ├── middleware/              # JWT auth, Zod validator, error handler
-│       ├── validators/              # Zod schemas for auth, applications, interviews
-│       ├── services/                # Business logic & MongoDB aggregation pipelines
-│       ├── controllers/             # Thin HTTP request/response handlers
-│       ├── routes/                  # Modular Express routers
-│       ├── utils/                   # AppError, asyncHandler, seed script
-│       └── tests/                   # Jest + Supertest integration test suites
-└── client/
-    ├── vite.config.js               # Vite dev server with /api proxy
-    ├── .env.example                 # Frontend environment template
+│       ├── main.jsx
+│       ├── App.jsx                  # Route definitions
+│       ├── index.css
+│       ├── api/                     # Axios client + domain API modules
+│       │   ├── client.js
+│       │   ├── auth.api.js
+│       │   ├── applications.api.js
+│       │   └── analytics.api.js
+│       ├── components/              # Grouped by concern
+│       │   ├── applications/        # KanbanBoard, Table, Modal, Drawer
+│       │   ├── common/              # Badges, StatCard, Toast
+│       │   ├── dashboard/           # AnalyticsCharts
+│       │   └── layout/              # Layout shell, ProtectedRoute
+│       ├── constants/               # Stage, priority, source metadata
+│       ├── context/                 # AuthContext (JWT session state)
+│       ├── hooks/                   # Reusable hooks (useToast)
+│       ├── pages/                   # Login, Register, Dashboard, Applications, Interviews
+│       └── utils/                   # Date & salary formatters
+│
+└── server/                          # Node.js + Express + MongoDB backend
+    ├── .env.example
+    ├── jest.config.js               # Jest runner & coverage configuration
+    ├── package.json
+    ├── scripts/
+    │   └── seed.js                  # Standalone database seed CLI script
+    ├── tests/                       # Integration test suites (outside src/)
+    │   ├── setup.js
+    │   ├── auth.test.js
+    │   ├── application.test.js
+    │   └── analytics.test.js
     └── src/
-        ├── context/                 # AuthContext (session persistence)
-        ├── services/                # Axios instance & typed API helpers
-        ├── constants/               # Pipeline stages, colors, formatters
-        ├── components/              # Layout, KanbanBoard, Table, Modal, Drawer, Charts
-        └── pages/                   # Login, Register, Dashboard, Applications, Interviews
+        ├── app.js                   # Express app setup & middleware wiring
+        ├── server.js                # Entry point & graceful shutdown
+        ├── config/                  # env.js & db.js
+        ├── controllers/             # *.controller.js (thin HTTP handlers)
+        ├── middleware/              # auth, validate, error (*.middleware.js)
+        ├── models/                  # user.model.js & application.model.js
+        ├── routes/                  # *.routes.js + index.js
+        ├── services/                # *.service.js (business logic & aggregations)
+        ├── utils/                   # AppError.js & asyncHandler.js
+        └── validators/              # *.validator.js (Zod schemas)
 ```
 
 ---
@@ -200,9 +227,9 @@ Open **http://localhost:5173** in your browser. On the Login screen, click **Fil
 ### Automated Backend Integration Suite
 Run the full Jest + Supertest test suite (with optional coverage report):
 ```bash
-npm run test:server
+npm test
 # Or with coverage report:
-npm --prefix server run test:coverage
+npm run test:coverage
 ```
 
 The suite covers **3 test files / 13 integration tests**:
@@ -223,7 +250,7 @@ The suite covers **3 test files / 13 integration tests**:
 
 ### Live End-to-End & Frontend Build Verification
 ```bash
-npm run build:client
+npm run build
 ```
 - Verified clean production bundle via Vite (`vite build`).
 - Verified live full-stack flow through the Vite proxy (`:5173/api/*` → Express `:5000` → MongoDB): login → create application → move stage → schedule interview (confirming automatic promotion to `interview` and 3-step `statusHistory`) → aggregated interviews list → delete cleanup.
@@ -241,22 +268,22 @@ npm run build:client
 During development, the **Code0 VS Code Extension** (`frigga.code0`) was used as an engineering assistant across design, implementation, refactoring, and testing. Below are 4 concrete development activities and what was independently verified:
 
 ### 1. Designing the Mongoose Application Schema & Zod Cross-Field Validation
-- **How Code0 helped:** Assisted in structuring the embedded `interviewRoundSchema` and `statusHistorySchema` subdocuments inside `server/src/models/Application.js`, and drafting matching Zod schemas in `server/src/validators/application.validator.js`.
+- **How Code0 helped:** Assisted in structuring the embedded `interviewRoundSchema` and `statusHistorySchema` subdocuments inside `server/src/models/application.model.js`, and drafting matching Zod schemas in `server/src/validators/application.validator.js`.
 - **What I independently verified:** Verified that partial updates (`PUT /api/applications/:id`) could still violate `salaryMax >= salaryMin` when only one bound is supplied in the request body. Added a merged-value check inside `application.service.js` and tested it via Supertest.
 - **Outcome:** Consistent validation across both creation and partial updates, returning structured `400` field-level error arrays.
 
 ### 2. Building the Single-Pass MongoDB `$facet` Analytics Aggregation
 - **How Code0 helped:** Helped draft the `$facet` pipeline in `server/src/services/analytics.service.js` to compute stage counts, source effectiveness, weekly activity, upcoming interviews, and overdue follow-ups in one database round-trip.
 - **What I independently verified:** Checked edge cases when a user has zero applications (preventing division-by-zero in `responseRate` and `offerRate`) and confirmed `wishlist` items are excluded from the denominator of submitted response rates.
-- **Outcome:** Fast, accurate dashboard metrics verified by `server/src/tests/analytics.test.js`.
+- **Outcome:** Fast, accurate dashboard metrics verified by `server/tests/analytics.test.js`.
 
 ### 3. Structuring Modular React State Between Board, Table, and Detail Drawer
-- **How Code0 helped:** Assisted in decomposing the Applications workspace into reusable components (`KanbanBoard`, `ApplicationTable`, `ApplicationModal`, `ApplicationDrawer`) sharing normalized API helpers in `client/src/services/api.js`.
+- **How Code0 helped:** Assisted in decomposing the Applications workspace into reusable components (`KanbanBoard`, `ApplicationTable`, `ApplicationModal`, `ApplicationDrawer`) under `client/src/components/applications/` backed by modular API helpers in `client/src/api/`.
 - **What I independently verified:** Verified that updating an application's stage or scheduling an interview inside `ApplicationDrawer` immediately synchronizes both the underlying list state and the open drawer state without stale UI data.
 - **Outcome:** Responsive, predictable state updates across board/table views and drawer mutations.
 
 ### 4. Writing Integration Tests for User Isolation & Interview Auto-Promotion
-- **How Code0 helped:** Generated test scaffolding for Jest + Supertest in `server/src/tests/` covering auth, CRUD, and analytics endpoints.
+- **How Code0 helped:** Generated test scaffolding for Jest + Supertest in `server/tests/` covering auth, CRUD, and analytics endpoints.
 - **What I independently verified:** Added dedicated negative test cases ensuring User B cannot read or delete User A's applications (`404`), malformed MongoDB ObjectIds return `400` instead of `500`, and scheduling an interview on an `applied` role automatically promotes it to `interview` while logging a `statusHistory` entry.
 - **Outcome:** All 10 integration tests pass reliably against both local MongoDB and the in-memory MongoDB fallback.
 

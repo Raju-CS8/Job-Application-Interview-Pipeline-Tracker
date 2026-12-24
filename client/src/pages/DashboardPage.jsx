@@ -10,17 +10,19 @@ import {
   Plus,
   TrendingUp,
 } from 'lucide-react';
-import { analyticsApi, applicationApi } from '../services/api';
+import { analyticsApi } from '../api/analytics.api';
+import { applicationApi } from '../api/applications.api';
 import { useAuth } from '../context/AuthContext';
-import StatCard from '../components/StatCard';
-import { StageBadge } from '../components/StageBadge';
+import { useToast } from '../hooks/useToast';
+import StatCard from '../components/common/StatCard';
+import { StageBadge } from '../components/common/Badges';
 import {
   PipelineStageChart,
   SourceEffectivenessCard,
-} from '../components/AnalyticsCharts';
-import ApplicationModal from '../components/ApplicationModal';
-import Toast from '../components/Toast';
-import { formatDate, formatDateTime } from '../constants/pipeline';
+} from '../components/dashboard/AnalyticsCharts';
+import ApplicationModal from '../components/applications/ApplicationModal';
+import Toast from '../components/common/Toast';
+import { formatDate, formatDateTime } from '../utils/formatters';
 
 export default function DashboardPage() {
   const { user, updateProfile } = useAuth();
@@ -34,7 +36,7 @@ export default function DashboardPage() {
     targetRole: user?.targetRole || '',
   });
   const [savingGoal, setSavingGoal] = useState(false);
-  const [toast, setToast] = useState(null);
+  const { toast, showToast, clearToast } = useToast();
 
   const loadAnalytics = async () => {
     setLoading(true);
@@ -55,7 +57,7 @@ export default function DashboardPage() {
 
   const handleQuickCreate = async (payload) => {
     await applicationApi.create(payload);
-    setToast({ message: 'Application added to pipeline' });
+    showToast('Application added to pipeline');
     loadAnalytics();
   };
 
@@ -68,10 +70,10 @@ export default function DashboardPage() {
         targetRole: goalForm.targetRole.trim(),
       });
       setEditingGoal(false);
-      setToast({ message: 'Goal & target role updated' });
+      showToast('Goal & target role updated');
       loadAnalytics();
     } catch (err) {
-      setToast({ message: err.message, type: 'error' });
+      showToast(err.message, 'error');
     } finally {
       setSavingGoal(false);
     }
@@ -352,7 +354,7 @@ export default function DashboardPage() {
         onSave={handleQuickCreate}
       />
 
-      <Toast toast={toast} onClose={() => setToast(null)} />
+      <Toast toast={toast} onClose={clearToast} />
     </div>
   );
 }

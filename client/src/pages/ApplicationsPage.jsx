@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Columns3, Plus, Search, Table2 } from 'lucide-react';
-import { applicationApi } from '../services/api';
+import { applicationApi } from '../api/applications.api';
 import { PRIORITIES, SOURCES, STAGES } from '../constants/pipeline';
-import KanbanBoard from '../components/KanbanBoard';
-import ApplicationTable from '../components/ApplicationTable';
-import ApplicationModal from '../components/ApplicationModal';
-import ApplicationDrawer from '../components/ApplicationDrawer';
-import Toast from '../components/Toast';
+import { useToast } from '../hooks/useToast';
+import KanbanBoard from '../components/applications/KanbanBoard';
+import ApplicationTable from '../components/applications/ApplicationTable';
+import ApplicationModal from '../components/applications/ApplicationModal';
+import ApplicationDrawer from '../components/applications/ApplicationDrawer';
+import Toast from '../components/common/Toast';
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState([]);
@@ -24,7 +25,7 @@ export default function ApplicationsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingApp, setEditingApp] = useState(null);
   const [selectedApp, setSelectedApp] = useState(null);
-  const [toast, setToast] = useState(null);
+  const { toast, showToast, clearToast } = useToast();
 
   const fetchApplications = async () => {
     setLoading(true);
@@ -59,8 +60,6 @@ export default function ApplicationsPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
-
-  const showToast = (message, type = 'success') => setToast({ message, type });
 
   const handleSave = async (payload) => {
     if (editingApp) {
@@ -307,7 +306,7 @@ export default function ApplicationsPage() {
         onDeleteInterview={handleDeleteInterview}
       />
 
-      <Toast toast={toast} onClose={() => setToast(null)} />
+      <Toast toast={toast} onClose={clearToast} />
     </div>
   );
 }

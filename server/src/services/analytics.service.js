@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { Application, STAGES } = require('../models/Application');
+const { Application, STAGES } = require('../models/application.model');
 
 function startOfWeek(date) {
   const d = new Date(date);

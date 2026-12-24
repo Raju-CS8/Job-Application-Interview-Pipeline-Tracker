@@ -5,7 +5,7 @@ const {
   WORK_MODES,
   SOURCES,
   INTERVIEW_OUTCOMES,
-} = require('../models/Application');
+} = require('../models/application.model');
 
 const optionalUrl = z
   .string()

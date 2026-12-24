@@ -1,6 +1,6 @@
-const { connectDatabase, disconnectDatabase } = require('../config/db');
-const User = require('../models/User');
-const { Application } = require('../models/Application');
+const { connectDatabase, disconnectDatabase } = require('../src/config/db');
+const User = require('../src/models/user.model');
+const { Application } = require('../src/models/application.model');
 
 function daysFromNow(offsetDays, hour = 11) {
   const date = new Date();

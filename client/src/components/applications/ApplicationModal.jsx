@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { PRIORITIES, SOURCES, STAGES, WORK_MODES } from '../constants/pipeline';
+import { PRIORITIES, SOURCES, STAGES, WORK_MODES } from '../../constants/pipeline';
 
 function toInputDate(dateStr) {
   if (!dateStr) return '';

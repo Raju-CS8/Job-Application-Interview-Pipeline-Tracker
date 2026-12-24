@@ -1,6 +1,7 @@
 import { Eye, Pencil, Trash2 } from 'lucide-react';
-import { STAGES, formatDate, formatSalary } from '../constants/pipeline';
-import { PriorityBadge } from './StageBadge';
+import { STAGES } from '../../constants/pipeline';
+import { formatDate, formatSalary } from '../../utils/formatters';
+import { PriorityBadge } from '../common/Badges';
 
 export default function ApplicationTable({
   applications,

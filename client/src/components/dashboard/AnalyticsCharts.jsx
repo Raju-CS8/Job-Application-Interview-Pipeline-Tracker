@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { getStageMeta } from '../constants/pipeline';
+import { getStageMeta } from '../../constants/pipeline';
 
 export function PipelineStageChart({ stageBreakdown }) {
   const chartData = (stageBreakdown || []).map((item) => {

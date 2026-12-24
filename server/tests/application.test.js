@@ -1,5 +1,5 @@
 const request = require('supertest');
-const app = require('../app');
+const app = require('../src/app');
 
 async function createAuthToken(email = 'dev1@example.com') {
   const res = await request(app).post('/api/auth/register').send({

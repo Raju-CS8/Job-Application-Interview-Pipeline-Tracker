@@ -5,7 +5,7 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const env = require('./config/env');
 const apiRoutes = require('./routes');
-const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const { notFoundHandler, errorHandler } = require('./middleware/error.middleware');
 
 const app = express();
 
