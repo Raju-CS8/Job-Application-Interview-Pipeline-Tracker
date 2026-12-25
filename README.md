@@ -11,6 +11,8 @@ replaces scattered spreadsheets with one structured workspace.
 [Features](#features) · [Architecture](#architecture) ·
 [API](#api-reference) · [Setup](#run-locally) ·
 [Testing](#testing--verification)
+
+**Live Demo:** [Frontend (Vercel)](https://job-application-interview-pipeline.vercel.app) · [Backend API (Render)](https://trackhire-api-1jjt.onrender.com) · [Health Check](https://trackhire-api-1jjt.onrender.com/api/health)
 :::The problem
 A job search is spread across company career pages, LinkedIn, referrals,
 calendars, reminders and spreadsheets. As applications accumulate, it
