@@ -263,11 +263,11 @@ The **Code0 VS Code Extension** (`frigga.code0`) was used throughout development
 3. **Modular React Architecture & Drag-and-Drop State**
    - *How Code0 helped:* Organized `client/src/` cleanly into `api/`, `components/{applications,common,dashboard,layout}/`, `hooks/`, `constants/`, and `utils/`.
    - *Independently verified:* Verified optimistic Kanban stage moves roll back cleanly on API failure and that interview scheduling refreshes both list and drawer state.
-   - *Outcome:* Clean, maintainable frontend with zero stale UI state.
+   - *Outcome:* Clean, maintainable frontend using optimistic updates with rollback on failure.
 4. **Jest + Supertest Integration Test Suite**
    - *How Code0 helped:* Scaffolded test suites covering auth, applications, interviews, and analytics.
    - *Independently verified:* Added negative tests for cross-user isolation (`404`), malformed ObjectIds (`400`), missing interview rounds (`404`), and automatic stage promotion.
-   - *Outcome:* 13/13 tests pass reliably in CI and local development.
+   - *Outcome:* 13/13 tests pass reliably locally against MongoDB or MongoDB Memory Server.
 
 ---
 
